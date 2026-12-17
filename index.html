@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="LottoDuo">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#f5f7ff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#070c24" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" id="tc" content="#f5f7ff">
+<script>try{if(localStorage.getItem("pcso-lotto.theme.v1")==="dark"){document.documentElement.setAttribute("data-theme","dark");document.getElementById("tc").content="#060914";}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -22,8 +22,16 @@
 :root{--bg:#f5f7ff;--panel:#ffffff;--soft:#e9eeff;--ink:#0e1b4d;--muted:#69739a;--line:#e2e7f6;--accent:#1741e6;--on-accent:#ffffff;--gold:#ffcf33;--gold-ink:#33250a;--hit:#12a150;
 --d6:#ffe3e8;--d6i:#c81e3c;--d3:#ebe4ff;--d3i:#5b36c9;--d2:#dcf5e7;--d2i:#0d7a45;
 --display:"Outfit","Avenir Next","Segoe UI",sans-serif;--body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#070c24;--panel:#101a42;--soft:#1c2b68;--ink:#eef1ff;--muted:#9aa5d1;--line:#22306a;--accent:#6c8dff;--on-accent:#06103a;--hit:#35d68a;
---d6:#4a1a28;--d6i:#ff9bb0;--d3:#2b2166;--d3i:#bcaaff;--d2:#123a2a;--d2i:#77e2ab}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#060914;--panel:#0f1528;--soft:#1a2548;--ink:#f3f6ff;--muted:#8f9cc4;--line:#1d2742;--accent:#5584ff;--on-accent:#ffffff;--hit:#35d68a;
+--d6:#3d1622;--d6i:#ff9bb0;--d3:#261d5c;--d3i:#bcaaff;--d2:#0f3325;--d2i:#77e2ab}
+/* Dark version: near-black ground with soft colored light behind translucent cards. */
+:root[data-theme="dark"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70% 45% at 88% -5%,rgba(53,98,255,.34),transparent 65%),radial-gradient(55% 40% at -8% 55%,rgba(123,77,255,.16),transparent 65%),radial-gradient(60% 40% at 60% 108%,rgba(255,207,51,.09),transparent 65%)}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .chk,:root[data-theme="dark"] .day,:root[data-theme="dark"] .pill,:root[data-theme="dark"] .tk{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));border-color:rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+:root[data-theme="dark"] .day[aria-pressed="true"],:root[data-theme="dark"] .pill[aria-pressed="true"],:root[data-theme="dark"] .tk[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+:root[data-theme="dark"] .sel:not(.plain),:root[data-theme="dark"] .bell{background-color:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+:root[data-theme="dark"] .glass{background:rgba(18,26,52,.55);border-color:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 14px 34px rgba(0,0,0,.45)}
+:root[data-theme="dark"] .hero,:root[data-theme="dark"] .chk-top{background:radial-gradient(120% 90% at 100% 0%,#4a78ff 0,transparent 55%),linear-gradient(135deg,#2450f0,#1230b8);box-shadow:0 18px 44px rgba(36,80,240,.38)}
+:root[data-theme="dark"] .ball:not(.gold):not(.white):not(.gray){background:rgba(85,132,255,.16);color:#a9c0ff;box-shadow:inset 0 0 0 1px rgba(133,165,255,.22)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.4;overscroll-behavior-y:none}
@@ -70,14 +78,18 @@ a{color:var(--accent)}
 .logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font-family:var(--display);font-weight:800;font-style:italic;font-size:24px;letter-spacing:-.02em}
 .logo b{color:var(--accent);font-weight:800}
 .bell{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0}
+.acts{display:flex;gap:8px}
+.bell .sun,:root[data-theme="dark"] .bell .moon{display:none}
+:root[data-theme="dark"] .bell .sun{display:inline}
+.logo img{display:block}
 .bell i{position:absolute;top:10px;right:11px;width:9px;height:9px;border-radius:50%;background:#ef3b4d;border:2px solid var(--panel)}
 </style>
 <header class="top">
   <a class="logo" href="#results" aria-label="LottoDuo, draw results">
-    <svg width="38" height="34" viewBox="0 0 38 34" aria-hidden="true"><circle cx="24" cy="12" r="10" fill="#1741e6"/><text x="24" y="16.5" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="11" fill="#fff">42</text><circle cx="13" cy="20" r="12" fill="#f0ac00"/><circle cx="13" cy="19" r="12" fill="#ffcf33"/><text x="13" y="24" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="14" fill="#33250a">6</text></svg>
+    <img src="icons/logo.png" width="44" height="44" alt="">
     <span>Lotto<b>Duo</b></span>
   </a>
-  <button class="bell" id="bell-a" type="button" aria-label="Tonight's favorite draws" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i hidden></i></button>
+  <div class="acts"><button class="bell" id="theme-a" type="button" aria-label="Switch to dark version"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></g></svg></button><button class="bell" id="bell-a" type="button" aria-label="Tonight's favorite draws" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i hidden></i></button></div>
 </header>
 
 <div class="panes">
@@ -215,7 +227,7 @@ a{color:var(--accent)}
 
 <style>
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:5}
-.dock .bell{display:none}
+.dock .acts{display:none}
 .tabs{display:flex;justify-content:space-around;padding:0 calc(6px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(6px + env(safe-area-inset-left));border-radius:0;border-width:1px 0 0}
 .tab{position:relative;flex:1;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-family:var(--display);font-size:12px;font-weight:600;color:var(--muted)}
 .tab[aria-current="page"]{color:var(--accent)}
@@ -225,8 +237,9 @@ a{color:var(--accent)}
 html.rail .dock{left:auto;top:0;width:var(--rail);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(20px + env(safe-area-inset-top)) 0 calc(16px + env(safe-area-inset-bottom));pointer-events:none}
 html.rail.inset .dock{padding-top:172px}
 html.rail .dock>*{pointer-events:auto}
-html.rail .dock .bell{display:grid;width:50px;height:50px}
-html.rail .top .bell{display:none}
+html.rail .dock .acts{display:flex;flex-direction:column;gap:10px}
+html.rail .dock .bell{width:50px;height:50px}
+html.rail .top .acts{display:none}
 html.rail .tabs{flex-direction:column;justify-content:flex-start;gap:4px;padding:6px;border-radius:30px;border-width:1px;width:calc(var(--rail) - 14px);max-width:84px}
 html.rail .tab{flex:none;min-height:66px;border-radius:24px;font-size:11px}
 html.rail .tab[aria-current="page"]{background:var(--soft)}
@@ -242,7 +255,7 @@ html.rail.inset .pop{top:172px}
 .pop .srow em{font-style:normal;font-size:14px;color:var(--muted)}
 </style>
 <aside class="dock">
-  <button class="bell glass" id="bell-b" type="button" aria-label="Tonight's favorite draws" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i hidden></i></button>
+  <div class="acts"><button class="bell glass" id="bell-b" type="button" aria-label="Tonight's favorite draws" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i hidden></i></button><button class="bell glass" id="theme-b" type="button" aria-label="Switch to dark version"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></g></svg></button></div>
   <nav class="tabs glass" aria-label="Sections">
     <a class="tab" href="#results" data-view="results"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>Results</a>
     <a class="tab" href="#checker" data-view="checker"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg>Checker</a>
@@ -458,6 +471,13 @@ function toggleBell(ev){ev.stopPropagation();var p=$("pop");p.hidden=!p.hidden;i
 $("bell-a").addEventListener("click",toggleBell);$("bell-b").addEventListener("click",toggleBell);
 document.addEventListener("click",function(ev){var p=$("pop");if(!p.hidden&&!p.contains(ev.target))p.hidden=true;});
 document.addEventListener("keydown",function(ev){if(ev.key==="Escape")$("pop").hidden=true;});
+
+/* ---------- Light and dark version ---------- */
+var THKEY="pcso-lotto.theme.v1";
+function setTheme(dark){var root=document.documentElement;if(dark)root.setAttribute("data-theme","dark");else root.removeAttribute("data-theme");
+ $("tc").content=dark?"#060914":"#f5f7ff";["theme-a","theme-b"].forEach(function(id){$(id).setAttribute("aria-label",dark?"Switch to light version":"Switch to dark version");});
+ try{localStorage.setItem(THKEY,dark?"dark":"light");}catch(e){}}
+["theme-a","theme-b"].forEach(function(id){$(id).addEventListener("click",function(){setTheme(document.documentElement.getAttribute("data-theme")!=="dark");});});
 
 /* ---------- History ---------- */
 var his={mode:"major",shown:8,hot:MAJORS[0]};
