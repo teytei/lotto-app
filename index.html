@@ -56,7 +56,7 @@ a{color:var(--accent)}
 .chipn{min-width:30px;height:30px;padding:0 6px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
 .c6{background:var(--d6);color:var(--d6i)}.c3{background:var(--d3);color:var(--d3i)}.c2{background:var(--d2);color:var(--d2i)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 2px rgba(14,27,77,.04)}
-.sel{appearance:none;-webkit-appearance:none;min-height:46px;border:1px solid var(--line);border-radius:14px;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237a86b3' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;padding:0 34px 0 14px;font-family:var(--display);font-weight:600;font-size:15px;max-width:100%}
+.sel{appearance:none;-webkit-appearance:none;min-height:46px;border:1px solid var(--line);border-radius:14px;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237a86b3' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;padding:0 34px 0 14px;font-family:var(--display);font-weight:600;font-size:16px;max-width:100%;text-overflow:ellipsis}
 .sel.plain{border:0;background-color:transparent;color:var(--accent);min-height:40px;padding-left:6px}
 .btn{background:var(--accent);color:var(--on-accent);border:0;border-radius:16px;min-height:52px;padding:0 18px;font-family:var(--display);font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
 .btn.ghost{background:var(--soft);color:var(--accent)}
@@ -132,7 +132,8 @@ a{color:var(--accent)}
 .drow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .drow:first-child{border-top:0;padding-top:0}.drow:last-child{padding-bottom:0}
 .drow b{font-family:var(--display);font-weight:600;font-size:16px;white-space:nowrap}
-.drow div{display:flex;gap:6px}
+.drow div{display:flex;gap:6px;min-width:0;flex:0 1 auto;justify-content:flex-end}
+.drow .chipn,.hrow .chipn{flex:0 1 30px;min-width:0;width:30px;height:auto;aspect-ratio:1;padding:0}
 .upd{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
 </style>
 <section class="view" id="v-results" aria-label="Draw results">
@@ -146,7 +147,8 @@ a{color:var(--accent)}
 
 <style>
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.two .sel{width:100%}
+.two .sel{width:100%;min-width:0}
+.two{min-width:0}
 .chk{background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden}
 .chk-top{color:#fff;background:radial-gradient(120% 90% at 100% 0%,#3f6bff 0,transparent 55%),linear-gradient(135deg,#1741e6,#0c2cc0);padding:16px 18px 20px;display:flex;flex-direction:column;gap:14px}
 .chk-top div:first-child{display:flex;justify-content:space-between;align-items:baseline}
@@ -225,7 +227,8 @@ a{color:var(--accent)}
 .hrow{display:flex;flex-direction:column;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
 .hrow:first-child{border-top:0;padding-top:0}.hrow:last-child{padding-bottom:0}
 .hrow.line{flex-direction:row;justify-content:space-between;align-items:center}
-.hrow.line div{display:flex;gap:6px}
+.hrow.line div{display:flex;gap:6px;min-width:0;flex:0 1 auto;justify-content:flex-end}
+.hrow.line b{white-space:nowrap;font-family:var(--display);font-weight:600}
 .hotlist{display:flex;flex-wrap:wrap;gap:12px 10px}
 .hotitem{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .heat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
@@ -249,6 +252,12 @@ a{color:var(--accent)}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:5}
 .dock .acts{display:none}
 .tabs{display:flex;justify-content:space-around;padding:0 calc(6px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(6px + env(safe-area-inset-left));border-radius:0;border-width:1px 0 0}
+/* The bottom bar is nearly opaque so results behind it never show through the labels; without blur support, glass is solid. */
+.dock>.tabs{background:color-mix(in srgb,var(--panel) 90%,transparent)}
+html.rail .dock>.tabs{background:color-mix(in srgb,var(--panel) 62%,transparent)}
+:root[data-theme="dark"] .dock>.tabs{background:rgba(12,18,38,.9)}
+:root[data-theme="dark"].rail .dock>.tabs{background:rgba(18,26,52,.55)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,html.rail .dock>.tabs{background:var(--panel)}}
 .tab{position:relative;flex:1;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-family:var(--display);font-size:12px;font-weight:600;color:var(--muted)}
 .tab[aria-current="page"]{color:var(--accent)}
 /* The marker of the current tab slides between tabs: a bar on the bottom tab bar, a soft pill on the side rail. */
@@ -268,6 +277,13 @@ html.rail .dock .bell{width:50px;height:50px}
 html.rail .top .acts{display:none}
 html.rail .tabs{flex-direction:column;justify-content:flex-start;gap:4px;padding:6px;border-radius:30px;border-width:1px;width:calc(var(--rail) - 14px);max-width:84px}
 html.rail .tab{flex:none;min-height:66px;border-radius:24px;font-size:11px}
+@media (max-height:560px){
+ html.rail .dock{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+ html.rail .dock .acts{gap:6px}
+ html.rail .dock .bell{width:40px;height:40px}
+ html.rail .tabs{padding:4px;gap:2px;border-radius:24px}
+ html.rail .tab{min-height:44px;font-size:0;gap:0}
+}
 html.wide .app{max-width:1080px}
 html.wide .panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:start}
 .pop{position:fixed;z-index:9;top:calc(70px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));width:min(320px,calc(100vw - 28px));border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
@@ -360,7 +376,8 @@ function mineChip(d){var m=bestMine(d);if(!m)return null;var a=el("a","mine","Yo
 function renderResults(){
  var dates=datesAll(),sel=$("res-date");
  if(!resDate||dates.indexOf(resDate)<0)resDate=dates[0]||null;
- sel.textContent="";dates.slice(0,90).forEach(function(d){option(sel,d,dShort(d));});if(resDate)sel.value=resDate;
+ sel.textContent="";var shownDates=dates.slice(0,90);if(resDate&&shownDates.indexOf(resDate)<0)shownDates.push(resDate);
+ shownDates.forEach(function(d){option(sel,d,dShort(d));});if(resDate)sel.value=resDate;
  var hero=$("res-hero"),cards=$("res-cards"),dig=$("res-digits");hero.textContent="";cards.textContent="";dig.textContent="";
  if(!resDate){hero.appendChild(el("p","small","No results loaded yet. Check your connection, then tap Refresh."));return;}
  var majors=MAJORS.map(function(g){return on(resDate,g);}).filter(Boolean).sort(function(a,b){return (b.jackpot||0)-(a.jackpot||0);});
@@ -396,13 +413,15 @@ $("res-time").addEventListener("change",function(){resTime=this.value;renderResu
 
 /* ---------- Checker ---------- */
 var chk={game:MAJORS[0],date:null,ticket:null,mode:"view",pick:[]};
+if(tickets.length)chk.game=tickets.slice().sort(function(a,b){return b.createdAt-a.createdAt;})[0].game; // open on the game of the newest saved numbers
 function ticketsOf(g){return tickets.filter(function(t){return t.game===g;}).sort(function(a,b){return a.createdAt-b.createdAt;});}
 function renderChecker(){
  var gs=$("chk-game"),ds=$("chk-date");
  gs.textContent="";MAJORS.forEach(function(g){option(gs,g,g);});gs.value=chk.game;
  var list=gameDraws(chk.game),mine=ticketsOf(chk.game);
  if(!chk.date||!list.some(function(d){return d.date===chk.date;}))chk.date=list.length?list[0].date:null;
- ds.textContent="";list.slice(0,120).forEach(function(d){option(ds,d.date,dShort(d.date));});if(chk.date)ds.value=chk.date;
+ ds.textContent="";var shownDraws=list.slice(0,120);if(chk.date&&!shownDraws.some(function(d){return d.date===chk.date;}))shownDraws.push({date:chk.date});
+ shownDraws.forEach(function(d){option(ds,d.date,dShort(d.date));});if(chk.date)ds.value=chk.date;
  var cur=mine.filter(function(t){return t.id===chk.ticket;})[0]||mine[0]||null;chk.ticket=cur?cur.id:null;
  if(!cur&&chk.mode==="view"){chk.mode="new";chk.pick=[];}
  var tk=$("chk-tickets");tk.textContent="";tk.hidden=mine.length<2;
@@ -568,9 +587,10 @@ function setRail(){
  var w=probe.getBoundingClientRect().width||0,m;
  if((m=/[?&]rail=(\d+)/.exec(location.search)))w=+m[1];
  // 640 points or more: side rail. 800 or more (unfolded in landscape, tablets): two panes as well.
- var nowWide=window.innerWidth>=800,inset=w>=56,root=document.documentElement,changed=nowWide!==wide;
+ // A wide strip at the right in portrait is the folded Duo's system strip. In landscape it is a phone's notch or corner area.
+ var portrait=window.innerHeight>window.innerWidth,nowWide=window.innerWidth>=800,inset=w>=56&&portrait,root=document.documentElement,changed=nowWide!==wide;
  wide=nowWide;root.classList.toggle("rail",inset||window.innerWidth>=640);root.classList.toggle("inset",inset);root.classList.toggle("wide",wide);
- root.style.setProperty("--rail",(inset?Math.max(w,72):92)+"px");
+ root.style.setProperty("--rail",(inset?Math.max(w,72):92+Math.min(w,60))+"px");
  if(changed)showView();
  moveInd();
  if(window.innerWidth!==lastW){lastW=window.innerWidth;var vp=$("vp");vp.setAttribute("content",vp.getAttribute("content"));} // after a fold, make the browser work out the page size again
