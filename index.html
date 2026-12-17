@@ -70,6 +70,21 @@ a{color:var(--accent)}
 .sub{margin:-8px 0 0;color:var(--muted);font-size:15px}
 .sec{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .sec h2{font-size:19px;font-weight:600}
+/* Motion: spring-like easing, short distances. Everything here is switched off by the reduced-motion rule above. */
+@keyframes viewIn{from{opacity:0;transform:translate(var(--dx,0),var(--dy,0)) scale(.985)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.35)}60%{opacity:1;transform:scale(1.1)}100%{transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.9) translateY(-6px)}to{opacity:1;transform:none}}
+.view.enter{animation:viewIn .5s cubic-bezier(.22,1,.36,1) both}
+.view.enter>*,.swap{animation:rise .55s cubic-bezier(.22,1,.36,1) both}
+.view.enter>:nth-child(2){animation-delay:.04s}.view.enter>:nth-child(3){animation-delay:.08s}.view.enter>:nth-child(4){animation-delay:.12s}.view.enter>:nth-child(5){animation-delay:.16s}.view.enter>:nth-child(n+6){animation-delay:.2s}
+.fresh .balls>.ball{animation:pop .6s cubic-bezier(.3,1.4,.5,1) both}
+.fresh .balls>.ball:nth-child(2){animation-delay:.05s}.fresh .balls>.ball:nth-child(3){animation-delay:.1s}.fresh .balls>.ball:nth-child(4){animation-delay:.15s}.fresh .balls>.ball:nth-child(5){animation-delay:.2s}.fresh .balls>.ball:nth-child(6){animation-delay:.25s}
+.btn,.tab,.bell,.pill,.day,.tk,.num,.link,.sel{transition:transform .18s cubic-bezier(.3,1.4,.5,1),background-color .25s,color .25s,border-color .25s,box-shadow .25s}
+.btn:active,.pill:active,.day:active,.tk:active,.sel:active{transform:scale(.96)}
+.tab:active,.bell:active,.num:active{transform:scale(.9)}
+.link:active{opacity:.6}
+.ring circle{transition:stroke-dasharray .9s cubic-bezier(.22,1,.36,1)}
 </style>
 </head>
 <body>
@@ -184,8 +199,10 @@ a{color:var(--accent)}
 .srow:first-child{border-top:0;padding-top:0}.srow:last-child{padding-bottom:0}
 .srow span.name{flex:1;font-family:var(--display);font-weight:600;font-size:17px}
 .tag{min-width:48px;height:36px;border-radius:10px;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:14px;background:var(--soft);color:var(--accent)}
-.sw{position:relative;width:52px;height:32px;border-radius:999px;border:0;background:color-mix(in srgb,var(--ink) 16%,transparent);padding:0;flex:0 0 auto;transition:background .15s}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+.sw{position:relative;width:52px;height:32px;border-radius:999px;border:0;background:color-mix(in srgb,var(--ink) 16%,transparent);padding:0;flex:0 0 auto;transition:background .3s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.3,1.5,.5,1),width .2s}
+.sw:active::after{width:32px}
+.sw[aria-checked="true"]:active::after{transform:translateX(14px)}
 .sw[aria-checked="true"]{background:var(--accent)}
 .sw[aria-checked="true"]::after{transform:translateX(20px)}
 </style>
@@ -234,7 +251,11 @@ a{color:var(--accent)}
 .tabs{display:flex;justify-content:space-around;padding:0 calc(6px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(6px + env(safe-area-inset-left));border-radius:0;border-width:1px 0 0}
 .tab{position:relative;flex:1;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-family:var(--display);font-size:12px;font-weight:600;color:var(--muted)}
 .tab[aria-current="page"]{color:var(--accent)}
-.tab[aria-current="page"]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+/* The marker of the current tab slides between tabs: a bar on the bottom tab bar, a soft pill on the side rail. */
+.tabs{position:relative}
+.tab{z-index:1}
+.ind{position:absolute;left:0;top:0;width:0;height:3px;border-radius:0 0 3px 3px;background:var(--accent);pointer-events:none;transition:transform .55s cubic-bezier(.3,1.3,.4,1),width .3s,height .3s}
+html.rail .ind{background:var(--soft);border-radius:24px}
 .rail-probe{position:fixed;top:0;left:0;height:0;width:env(safe-area-inset-right,0px);visibility:hidden;pointer-events:none}
 /* Side rail: folded Duo (wide right safe area) and wide screens. The rail is a sticky column beside the content, not a fixed layer:
    a fixed layer came loose from the screen after the device was folded. */
@@ -247,13 +268,12 @@ html.rail .dock .bell{width:50px;height:50px}
 html.rail .top .acts{display:none}
 html.rail .tabs{flex-direction:column;justify-content:flex-start;gap:4px;padding:6px;border-radius:30px;border-width:1px;width:calc(var(--rail) - 14px);max-width:84px}
 html.rail .tab{flex:none;min-height:66px;border-radius:24px;font-size:11px}
-html.rail .tab[aria-current="page"]{background:var(--soft)}
-html.rail .tab[aria-current="page"]::before{display:none}
 html.wide .app{max-width:1080px}
 html.wide .panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:start}
 .pop{position:fixed;z-index:9;top:calc(70px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));width:min(320px,calc(100vw - 28px));border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
 html.rail .pop{right:calc(var(--rail) + 8px);top:calc(20px + env(safe-area-inset-top))}
 html.rail.inset .pop{top:172px}
+.pop{transform-origin:top right;animation:popIn .34s cubic-bezier(.3,1.3,.5,1)}
 .pop h2{font-size:18px;font-weight:600}
 .pop .srow span.name{font-size:16px}
 .pop .srow em{font-style:normal;font-size:14px;color:var(--muted)}
@@ -261,6 +281,7 @@ html.rail.inset .pop{top:172px}
 <aside class="dock">
   <div class="acts"><button class="bell glass" id="bell-b" type="button" aria-label="Tonight's favorite draws" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i hidden></i></button><button class="bell glass" id="theme-b" type="button" aria-label="Switch to dark version"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></g></svg></button></div>
   <nav class="tabs glass" aria-label="Sections">
+    <span class="ind" aria-hidden="true"></span>
     <a class="tab" href="#results" data-view="results"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>Results</a>
     <a class="tab" href="#checker" data-view="checker"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg>Checker</a>
     <a class="tab" href="#schedule" data-view="schedule"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M8 14h2M14 14h2" /></svg>Schedule</a>
@@ -331,7 +352,8 @@ function winnersText(d){return d.winners==null?"":d.winners+(d.winners===1?" jac
 function listWords(a){a=a.map(pad);return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
 
 /* ---------- Results ---------- */
-var resDate=null,resTime="9PM";
+var resDate=null,resTime="9PM",heroKey="",chkKey="";
+function replay(node,cls){node.classList.remove(cls);void node.offsetWidth;node.classList.add(cls);}
 function bestMine(d){var best=null;tickets.forEach(function(t){if(t.game!==d.game)return;var h=hits(t,d);if(!best||h.length>best.h.length)best={h:h,t:t};});return best;}
 function mineChip(d){var m=bestMine(d);if(!m)return null;var a=el("a","mine","Your numbers: "+m.h.length+" of 6 matched");a.href="#checker";
  a.addEventListener("click",function(){chk.game=d.game;chk.date=d.date;chk.ticket=m.t.id;chk.mode="view";});return a;}
@@ -349,6 +371,7 @@ function renderResults(){
    h.appendChild(head);h.appendChild(ballRow(d.nums,function(){return "gold";},"Winning numbers"));
    var f=el("div","hero-foot"),a=el("div"),b=el("div");a.appendChild(el("span",null,"Jackpot prize"));a.appendChild(el("b",null,peso(d.jackpot)));b.appendChild(el("span",null,"Jackpot winners"));b.appendChild(el("b",null,d.winners==null?"\u2014":String(d.winners)));f.appendChild(a);f.appendChild(b);h.appendChild(f);
    var mc=mineChip(d);if(mc)h.appendChild(mc);hero.appendChild(h);
+   if(heroKey!==d.date+d.game){heroKey=d.date+d.game;h.classList.add("fresh");} // the balls pop in only when the draw shown changes
   }else{
    var c=el("article","card"),hd=el("div","gc-head");hd.appendChild(el("h3",null,d.game));hd.appendChild(el("span",null,"9:00 PM"));c.appendChild(hd);
    c.appendChild(ballRow(d.nums,function(){return "";},"Winning numbers"));
@@ -368,8 +391,8 @@ function renderResults(){
   r[1].nums.forEach(function(v){box.appendChild(el("span","chipn "+r[2],r[2]==="c2"?pad(v):String(v)));});row.appendChild(box);dig.appendChild(row);});
  if(!rows.length)dig.appendChild(el("p","small","No digit game results are listed for this date."));
 }
-$("res-date").addEventListener("change",function(){resDate=this.value;renderResults();});
-$("res-time").addEventListener("change",function(){resTime=this.value;renderResults();});
+$("res-date").addEventListener("change",function(){resDate=this.value;renderResults();["res-hero","res-cards","res-digits"].forEach(function(id){replay($(id),"swap");});});
+$("res-time").addEventListener("change",function(){resTime=this.value;renderResults();replay($("res-digits"),"swap");});
 
 /* ---------- Checker ---------- */
 var chk={game:MAJORS[0],date:null,ticket:null,mode:"view",pick:[]};
@@ -398,7 +421,9 @@ function renderChecker(){
   if(draw){
    body.appendChild(el("div","cut"));
    var res=el("div","res"),ring=el("div","ring"),C=2*Math.PI*31;
-   ring.innerHTML='<svg viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="31" fill="none" stroke="var(--soft)" stroke-width="6"/><circle cx="37" cy="37" r="31" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(C*hit.length/6).toFixed(1)+' '+C.toFixed(1)+'"/></svg>';
+   var key=chk.game+chk.date+cur.id+cur.nums.join("-"),isNew=key!==chkKey,full=(C*hit.length/6).toFixed(1)+" "+C.toFixed(1);chkKey=key;
+   ring.innerHTML='<svg viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="31" fill="none" stroke="var(--soft)" stroke-width="6"/><circle class="arc" cx="37" cy="37" r="31" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(isNew?"0 "+C.toFixed(1):full)+'"/></svg>';
+   if(isNew){card.classList.add("fresh");var arc=ring.querySelector(".arc");setTimeout(function(){arc.setAttribute("stroke-dasharray",full);},60);}else card.classList.remove("fresh");
    ring.appendChild(el("span",null,hit.length+"/6"));res.appendChild(ring);
    var tx=el("div");tx.appendChild(el("h3",null,hit.length===0?"No numbers matched":hit.length===1?"1 number matched":hit.length+" numbers matched"));
    tx.appendChild(el("p",null,hit.length===6?"The jackpot combination.":hit.length?listWords(hit.slice().sort(function(a,b){return a-b;})):"Draw of "+dShort(draw.date)));res.appendChild(tx);body.appendChild(res);
@@ -482,7 +507,8 @@ var THKEY="pcso-lotto.theme.v1";
 function setTheme(dark){var root=document.documentElement;if(dark)root.setAttribute("data-theme","dark");else root.removeAttribute("data-theme");
  $("tc").content=dark?"#060914":"#f5f7ff";["theme-a","theme-b"].forEach(function(id){$(id).setAttribute("aria-label",dark?"Switch to light version":"Switch to dark version");});
  try{localStorage.setItem(THKEY,dark?"dark":"light");}catch(e){}}
-["theme-a","theme-b"].forEach(function(id){$(id).addEventListener("click",function(){setTheme(document.documentElement.getAttribute("data-theme")!=="dark");});});
+["theme-a","theme-b"].forEach(function(id){$(id).addEventListener("click",function(){var dark=document.documentElement.getAttribute("data-theme")!=="dark";
+ if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.startViewTransition(function(){setTheme(dark);});else setTheme(dark);});});
 
 /* ---------- History ---------- */
 var his={mode:"major",shown:8,hot:MAJORS[0]};
@@ -519,13 +545,20 @@ function renderHistory(){
 function renderAll(){renderResults();renderChecker();renderSchedule();renderHistory();renderBell();}
 
 /* ---------- Views and layout ---------- */
-var VIEWS=["results","checker","schedule","history"],wide=false;
+var VIEWS=["results","checker","schedule","history"],wide=false,lastShown=null;
+function moveInd(){var a=document.querySelector('.tab[aria-current="page"]'),ind=document.querySelector(".ind");if(!a||!ind)return;
+ var rail=document.documentElement.classList.contains("rail"),w=rail?a.offsetWidth:a.offsetWidth*0.56,h=rail?a.offsetHeight:3,x=rail?a.offsetLeft:a.offsetLeft+(a.offsetWidth-w)/2,y=rail?a.offsetTop:0;
+ ind.style.width=w+"px";ind.style.height=h+"px";ind.style.transform="translate("+x+"px,"+y+"px)";}
 function showView(){
  var name=(location.hash||"").replace("#","");if(VIEWS.indexOf(name)<0)name="results";
  var right=wide&&name==="results"?"checker":name; // wide: results stay at the left, the right pane shows the chosen tab
  VIEWS.forEach(function(v){$("v-"+v).hidden=wide?(v!=="results"&&v!==right):v!==name;});
  Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(a){if(a.getAttribute("data-view")===(wide?right:name))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
  renderAll();
+ var shown=wide?right:name;
+ if(lastShown&&shown!==lastShown){var v=$("v-"+shown),dir=VIEWS.indexOf(shown)>VIEWS.indexOf(lastShown)?1:-1,rail=document.documentElement.classList.contains("rail");
+  v.style.setProperty("--dx",rail?"0px":dir*30+"px");v.style.setProperty("--dy",rail?dir*26+"px":"0px");replay(v,"enter");} // the new view comes in from the side its tab is on
+ lastShown=shown;moveInd();
 }
 window.addEventListener("hashchange",function(){showView();if(!wide)window.scrollTo(0,0);});
 // The right safe area is measured on an element that stays in the page and measured again whenever it changes:
@@ -539,6 +572,7 @@ function setRail(){
  wide=nowWide;root.classList.toggle("rail",inset||window.innerWidth>=640);root.classList.toggle("inset",inset);root.classList.toggle("wide",wide);
  root.style.setProperty("--rail",(inset?Math.max(w,72):92)+"px");
  if(changed)showView();
+ moveInd();
  if(window.innerWidth!==lastW){lastW=window.innerWidth;var vp=$("vp");vp.setAttribute("content",vp.getAttribute("content"));} // after a fold, make the browser work out the page size again
  pinSoon();
 }
@@ -562,7 +596,7 @@ if(window.visualViewport){window.visualViewport.addEventListener("scroll",pinSoo
 var btn=$("refresh"),status=$("status"),lastLoad=0;
 function applyDraws(list,updated){
  var rows=(Array.isArray(list)?list:[]).filter(validDraw);if(!rows.length)return false;
- var newest=datesAll()[0];draws=rows;if(datesAll()[0]!==newest)resDate=null;
+ var newest=datesAll()[0];draws=rows;if(datesAll()[0]!==newest){resDate=null;chk.date=null;} // newer draws arrived: show the newest in Results and in the checker
  renderAll();var t=updated?new Date(updated):null;
  status.textContent=t&&!isNaN(t)?"Updated "+t.toLocaleString("en-PH",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"";return true;
 }
