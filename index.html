@@ -270,11 +270,14 @@ html.rail .dock>.tabs{background:color-mix(in srgb,var(--panel) 62%,transparent)
 .ind{position:absolute;left:0;top:0;width:0;height:3px;border-radius:0 0 3px 3px;background:var(--accent);pointer-events:none;transition:transform .55s cubic-bezier(.3,1.3,.4,1),width .3s,height .3s}
 html.rail .ind{background:var(--soft);border-radius:24px}
 .rail-probe{position:fixed;top:0;left:0;height:0;width:env(safe-area-inset-right,0px);visibility:hidden;pointer-events:none}
-/* Side rail: folded Duo (wide right safe area) and wide screens. The rail is a sticky column beside the content, not a fixed layer:
-   a fixed layer came loose from the screen after the device was folded. */
-html.rail .shell{display:flex;align-items:flex-start}
+/* Side rail: folded Duo (wide right safe area) and wide screens. The page itself does not scroll here: only the content column does.
+   So the rail has nothing to scroll away with. A fixed or sticky rail came loose from the screen after the device was folded. */
+html.rail,html.rail body{height:100%;overflow:hidden}
+html.rail .shell{display:flex;align-items:stretch;height:100vh;height:100dvh;height:var(--vh,100dvh);overflow:hidden}
+html.rail .app{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:0}
+html.rail .app>*{flex-shrink:0}
 html.rail .app{flex:1 1 0;min-width:0;max-width:720px;padding-right:14px;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
-html.rail .dock{position:sticky;top:0;left:auto;right:auto;bottom:auto;flex:0 0 var(--rail);width:var(--rail);height:100vh;height:100dvh;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(20px + env(safe-area-inset-top)) 0 calc(16px + env(safe-area-inset-bottom))}
+html.rail .dock{position:static;flex:0 0 var(--rail);width:var(--rail);height:100%;margin-left:auto;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(20px + env(safe-area-inset-top)) 0 calc(16px + env(safe-area-inset-bottom))}
 html.rail.inset .dock{padding-top:172px}
 html.rail .dock .acts{display:flex;flex-direction:column;gap:10px}
 html.rail .dock .bell{width:50px;height:50px}
@@ -653,7 +656,7 @@ function showView(){
   v.style.setProperty("--dx",rail?"0px":dir*30+"px");v.style.setProperty("--dy",rail?dir*26+"px":"0px");replay(v,"enter");} // the new view comes in from the side its tab is on
  lastShown=shown;moveInd();
 }
-window.addEventListener("hashchange",function(){showView();if(!wide)window.scrollTo(0,0);});
+window.addEventListener("hashchange",function(){showView();if(!wide){window.scrollTo(0,0);document.querySelector(".app").scrollTop=0;}});
 // The right safe area is measured on an element that stays in the page and measured again whenever it changes:
 // an installed app can report 0 while it starts and the real width a moment later, with no resize event.
 var probe=document.createElement("div");probe.className="rail-probe";document.body.appendChild(probe);
@@ -670,20 +673,17 @@ function setRail(){
  if(window.innerWidth!==lastW){lastW=window.innerWidth;var vp=$("vp");vp.setAttribute("content",vp.getAttribute("content"));} // after a fold, make the browser work out the page size again
  pinSoon();
 }
-// Keep the side rail on the screen. After the device is folded again, the rail can come loose and scroll away with the page,
-// so its place on the screen is measured and corrected after every scroll and size change.
-var dock=document.querySelector(".dock"),lastW=window.innerWidth,shift=0,pinWait=false;
-function pin(){
- pinWait=false;
- if(!document.documentElement.classList.contains("rail")){if(shift||dock.style.height){shift=0;dock.style.transform="";dock.style.height="";}return;}
- var vv=window.visualViewport,top=vv?vv.offsetTop:0,h=vv?vv.height:window.innerHeight;
- dock.style.height=h+"px";
- var off=dock.getBoundingClientRect().top-top;
- if(Math.abs(off)>0.5){shift-=off;dock.style.transform=Math.abs(shift)>0.5?"translateY("+shift.toFixed(1)+"px)":"";}
+// With the side rail only the content column scrolls. The height comes from the visible screen, measured again after every fold.
+var appBox=document.querySelector(".app"),lastW=window.innerWidth,wasRail=null;
+function pinSoon(){
+ var root=document.documentElement,rail=root.classList.contains("rail"),vv=window.visualViewport;
+ if(rail)root.style.setProperty("--vh",Math.round(vv?vv.height:window.innerHeight)+"px");else root.style.removeProperty("--vh");
+ if(rail!==wasRail){wasRail=rail;appBox.scrollTop=0;window.scrollTo(0,0);}
+ else if(rail&&(window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop))window.scrollTo(0,0); // the page must never be scrolled under the rail
 }
-function pinSoon(){if(!pinWait){pinWait=true;(window.requestAnimationFrame||setTimeout)(pin);}}
 window.addEventListener("scroll",pinSoon,{passive:true});
-if(window.visualViewport){window.visualViewport.addEventListener("scroll",pinSoon);window.visualViewport.addEventListener("resize",function(){setRail();pinSoon();});}
+if(window.visualViewport){window.visualViewport.addEventListener("scroll",pinSoon);window.visualViewport.addEventListener("resize",function(){setRail();});}
+window.addEventListener("pageshow",function(){setRail();});
 
 /* ---------- Results file ---------- */
 // data/results.json is rewritten each night by the repository's update job. A copy is kept on the device for offline use.
