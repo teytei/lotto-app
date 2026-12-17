@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LottoDuo</title>
 <meta name="description" content="PCSO lotto draw results, ticket checker, draw schedule and history.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -539,7 +539,23 @@ function setRail(){
  wide=nowWide;root.classList.toggle("rail",inset||window.innerWidth>=640);root.classList.toggle("inset",inset);root.classList.toggle("wide",wide);
  root.style.setProperty("--rail",(inset?Math.max(w,72):92)+"px");
  if(changed)showView();
+ if(window.innerWidth!==lastW){lastW=window.innerWidth;var vp=$("vp");vp.setAttribute("content",vp.getAttribute("content"));} // after a fold, make the browser work out the page size again
+ pinSoon();
 }
+// Keep the side rail on the screen. After the device is folded again, the rail can come loose and scroll away with the page,
+// so its place on the screen is measured and corrected after every scroll and size change.
+var dock=document.querySelector(".dock"),lastW=window.innerWidth,shift=0,pinWait=false;
+function pin(){
+ pinWait=false;
+ if(!document.documentElement.classList.contains("rail")){if(shift||dock.style.height){shift=0;dock.style.transform="";dock.style.height="";}return;}
+ var vv=window.visualViewport,top=vv?vv.offsetTop:0,h=vv?vv.height:window.innerHeight;
+ dock.style.height=h+"px";
+ var off=dock.getBoundingClientRect().top-top;
+ if(Math.abs(off)>0.5){shift-=off;dock.style.transform=Math.abs(shift)>0.5?"translateY("+shift.toFixed(1)+"px)":"";}
+}
+function pinSoon(){if(!pinWait){pinWait=true;(window.requestAnimationFrame||setTimeout)(pin);}}
+window.addEventListener("scroll",pinSoon,{passive:true});
+if(window.visualViewport){window.visualViewport.addEventListener("scroll",pinSoon);window.visualViewport.addEventListener("resize",function(){setRail();pinSoon();});}
 
 /* ---------- Results file ---------- */
 // data/results.json is rewritten each night by the repository's update job. A copy is kept on the device for offline use.
