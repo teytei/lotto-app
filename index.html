@@ -547,7 +547,14 @@ function setRail(){
 setRail();window.addEventListener("resize",setRail);window.addEventListener("orientationchange",setRail);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&Date.now()-lastLoad>600000)loadResults(false);});
 loadResults(false);
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+if("serviceWorker" in navigator){
+ // When a new version of the app takes over, load it once, so an update shows without closing the app.
+ var hadWorker=!!navigator.serviceWorker.controller,reloaded=false;
+ navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadWorker&&!reloaded){reloaded=true;location.reload();}});
+ navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(reg){
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)reg.update().catch(function(){});});
+ }).catch(function(){});
+}
 })();
 </script>
 </body>
