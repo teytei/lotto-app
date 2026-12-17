@@ -173,6 +173,9 @@ a{color:var(--accent)}
 .field{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
 .field input{background:var(--bg);border:1px solid var(--line);border-radius:12px;min-height:46px;padding:0 14px;font-size:16px;color:var(--ink)}
 .row{display:flex;gap:10px;flex-wrap:wrap}.row .btn{flex:1}
+#acct h3{font-size:18px;font-weight:600}
+#acct form{display:flex;flex-direction:column;gap:12px}
+#acct .who{font-family:var(--display);font-weight:600;overflow-wrap:anywhere}
 </style>
 <section class="view" id="v-checker" aria-label="Ticket checker" hidden>
   <div class="vh"><h1>Ticket checker</h1></div>
@@ -182,7 +185,8 @@ a{color:var(--accent)}
   <div class="chk" id="chk-card"></div>
   <div class="card" id="chk-edit" hidden></div>
   <button class="btn" id="chk-new" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Check another ticket</button>
-  <p class="note" id="chk-note">Verify your ticket with PCSO to claim a prize. Numbers are saved on this device only.</p>
+  <p class="note" id="chk-note">Verify your ticket with PCSO to claim a prize.</p>
+  <div class="card" id="acct"></div>
 </section>
 
 <style>
@@ -338,8 +342,9 @@ function validTicket(t){
 function cleanTicket(t){return {id:t.id,game:t.game,nums:t.nums.slice().sort(function(a,b){return a-b;}),label:typeof t.label==="string"?t.label.slice(0,30):"",createdAt:typeof t.createdAt==="number"?t.createdAt:0};}
 try{var rawT=localStorage.getItem(TKEY);if(rawT)tickets=JSON.parse(rawT).filter(validTicket).map(cleanTicket);}catch(e){tickets=[];}
 try{var rawF=JSON.parse(localStorage.getItem(FKEY));if(rawF&&typeof rawF==="object")favs=rawF;}catch(e){favs={};}
-function saveTickets(){try{localStorage.setItem(TKEY,JSON.stringify(tickets));}catch(e){}}
-function saveFavs(){try{localStorage.setItem(FKEY,JSON.stringify(favs));}catch(e){}}
+// local = true: only write to this device (used when the data just came from the account)
+function saveTickets(local){try{localStorage.setItem(TKEY,JSON.stringify(tickets));}catch(e){}if(!local)changed();}
+function saveFavs(local){try{localStorage.setItem(FKEY,JSON.stringify(favs));}catch(e){}if(!local)changed();}
 
 /* ---------- helpers ---------- */
 function $(id){return document.getElementById(id);}
@@ -521,6 +526,75 @@ $("bell-a").addEventListener("click",toggleBell);$("bell-b").addEventListener("c
 document.addEventListener("click",function(ev){var p=$("pop");if(!p.hidden&&!p.contains(ev.target))p.hidden=true;});
 document.addEventListener("keydown",function(ev){if(ev.key==="Escape")$("pop").hidden=true;});
 
+/* ---------- Account: numbers and favorites kept in the Supabase database ---------- */
+// The publishable key is made to be public. Row level security lets each signed-in person read and write only their own row.
+var SB_URL="https://gmtwlkdliejqdoafyrvn.supabase.co",SB_KEY="sb_publishable_Y4eNdOpR5AivCLJYBZzaWQ_S7unjm3u";
+var SKEY="pcso-lotto.session.v1",DKEY="pcso-lotto.unsynced.v1",session=null,dirty=false,pushTimer=null,lastSync=0,busy=false;
+try{var rawS=JSON.parse(localStorage.getItem(SKEY));if(rawS&&rawS.access_token&&rawS.refresh_token&&rawS.user&&rawS.user.id)session=rawS;dirty=localStorage.getItem(DKEY)==="1";}catch(e){}
+function setDirty(v){dirty=v;try{if(v)localStorage.setItem(DKEY,"1");else localStorage.removeItem(DKEY);}catch(e){}}
+function setSession(j){
+ session=j&&j.access_token&&j.user?{access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+(j.expires_in||3600)*1000,user:{id:j.user.id,email:j.user.email||""}}:null;
+ try{if(session)localStorage.setItem(SKEY,JSON.stringify(session));else localStorage.removeItem(SKEY);}catch(e){}
+}
+function sb(path,o){o=o||{};var h={"apikey":SB_KEY,"Content-Type":"application/json"};if(o.token)h.Authorization="Bearer "+o.token;if(o.prefer)h.Prefer=o.prefer;
+ return fetch(SB_URL+path,{method:o.method||"GET",headers:h,body:o.body?JSON.stringify(o.body):undefined}).then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}
+  if(!r.ok){var err=new Error((j&&(j.msg||j.error_description||j.message))||"Request failed ("+r.status+")");err.status=r.status;throw err;}return j;});});}
+function token(){
+ if(!session)return Promise.reject(new Error("Signed out"));
+ if(session.expires_at-Date.now()>60000)return Promise.resolve(session.access_token);
+ return sb("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:{refresh_token:session.refresh_token}}).then(function(j){setSession(j);if(!session)throw new Error("Signed out");return session.access_token;},
+  function(e){if(e.status===400||e.status===401||e.status===403){setSession(null);renderAccount("Your sign-in ended. Sign in again to keep saving to your account.");}throw e;});
+}
+function pushNow(){return token().then(function(t){return sb("/rest/v1/user_data?on_conflict=user_id",{method:"POST",token:t,prefer:"resolution=merge-duplicates,return=minimal",
+  body:{user_id:session.user.id,tickets:tickets.map(cleanTicket),favs:favs,updated_at:new Date().toISOString()}});}).then(function(){setDirty(false);lastSync=Date.now();renderAccount();});}
+function changed(){if(!session)return;setDirty(true);clearTimeout(pushTimer);pushTimer=setTimeout(function(){pushNow().catch(function(){if(session)renderAccount("Could not save to your account. It will try again.");});},700);}
+// merge = true after signing in, or when this device has changes the account has not received: both sides are joined.
+// Otherwise the account's copy replaces this device's, so a number removed on another device is removed here too.
+function syncNow(merge){
+ if(!session||busy)return Promise.resolve();busy=true;
+ return token().then(function(t){return sb("/rest/v1/user_data?select=tickets,favs&user_id=eq."+encodeURIComponent(session.user.id),{token:t});}).then(function(rows){
+  var row=rows&&rows[0]?rows[0]:null,cloudT=(row&&Array.isArray(row.tickets)?row.tickets:[]).filter(validTicket).map(cleanTicket),cloudF=row&&row.favs&&typeof row.favs==="object"&&!Array.isArray(row.favs)?row.favs:{};
+  if(merge||dirty||!row){
+   var seen={};tickets.forEach(function(t){seen[t.game+"|"+t.nums.join("-")]=1;});
+   cloudT.forEach(function(t){var k=t.game+"|"+t.nums.join("-");if(!seen[k]){seen[k]=1;tickets.push(t);}});
+   Object.keys(cloudF).forEach(function(k){if(cloudF[k]===true)favs[k]=true;});
+   saveTickets(true);saveFavs(true);return pushNow();
+  }
+  tickets=cloudT;favs={};Object.keys(cloudF).forEach(function(k){if(cloudF[k]===true)favs[k]=true;});saveTickets(true);saveFavs(true);lastSync=Date.now();
+ }).then(function(){busy=false;renderAll();renderAccount();},function(e){busy=false;if(session)renderAccount("Could not reach your account. It will try again.");});
+}
+function renderAccount(msg){
+ var box=$("acct");box.textContent="";
+ if(session){
+  box.appendChild(el("h3",null,"Your account"));box.appendChild(el("p","who",session.user.email||"Signed in"));
+  box.appendChild(el("p","small",msg||(dirty?"Saving to your account\u2026":"Your numbers and favorites are saved to your account"+(lastSync?", last at "+new Date(lastSync).toLocaleTimeString("en-PH",{hour:"numeric",minute:"2-digit"}):"")+".")));
+  var out=el("button","link","Sign out");out.type="button";out.addEventListener("click",function(){out.disabled=true;
+   (dirty?pushNow():Promise.resolve()).catch(function(){}).then(function(){return token().then(function(t){return sb("/auth/v1/logout",{method:"POST",token:t});});}).catch(function(){}).then(function(){
+    setSession(null);setDirty(false);tickets=[];favs={};saveTickets(true);saveFavs(true);chk.ticket=null;chk.mode="view";renderAll();renderAccount("Signed out. Your numbers stay in your account.");});});
+  box.appendChild(out);return;
+ }
+ box.appendChild(el("h3",null,"Save to your account"));
+ box.appendChild(el("p","small","Sign in to keep your numbers and favorites when the app is removed, and to see them on every device."));
+ var form=el("form");form.noValidate=true;
+ var f1=el("label","field","Email"),email=el("input");email.type="email";email.id="acct-email";email.autocomplete="email";email.inputMode="email";email.autocapitalize="off";f1.htmlFor="acct-email";f1.appendChild(email);
+ var f2=el("label","field","Password (6 characters or more)"),pass=el("input");pass.type="password";pass.id="acct-pass";pass.autocomplete="current-password";f2.htmlFor="acct-pass";f2.appendChild(pass);
+ var note=el("p","small",msg||"");note.setAttribute("role","status");
+ var row=el("div","row"),inb=el("button","btn","Sign in"),newb=el("button","btn ghost","Create account");inb.type="submit";newb.type="button";row.appendChild(inb);row.appendChild(newb);
+ function go(create){
+  var e=email.value.trim(),p=pass.value;
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){note.textContent="Enter your email address.";email.focus();return;}
+  if(p.length<6){note.textContent="Enter a password of 6 characters or more.";pass.focus();return;}
+  inb.disabled=newb.disabled=true;note.textContent=create?"Creating your account\u2026":"Signing in\u2026";
+  sb(create?"/auth/v1/signup":"/auth/v1/token?grant_type=password",{method:"POST",body:{email:e,password:p}}).then(function(j){
+   if(j&&j.access_token){setSession(j);renderAccount("Signed in. Saving your numbers\u2026");return syncNow(true);}
+   inb.disabled=newb.disabled=false;note.textContent=create?"Account created. Check your email to confirm it, then sign in.":"Could not sign in. Try again.";
+  }).catch(function(err){inb.disabled=newb.disabled=false;note.textContent=(err&&err.message==="Failed to fetch"?"No connection. Try again when you are online.":(err&&err.message)||"Something went wrong. Try again.");});
+ }
+ form.addEventListener("submit",function(ev){ev.preventDefault();go(false);});newb.addEventListener("click",function(){go(true);});
+ form.appendChild(f1);form.appendChild(f2);form.appendChild(row);form.appendChild(note);box.appendChild(form);
+}
+window.addEventListener("online",function(){if(session)syncNow(false);});
+
 /* ---------- Light and dark version ---------- */
 var THKEY="pcso-lotto.theme.v1";
 function setTheme(dark){var root=document.documentElement;if(dark)root.setAttribute("data-theme","dark");else root.removeAttribute("data-theme");
@@ -628,11 +702,11 @@ function loadResults(manual){
  }).catch(function(){status.textContent=draws.length?"Offline. Showing saved results.":"Could not load results.";}).then(function(){btn.disabled=false;});
 }
 btn.addEventListener("click",function(){loadResults(true);});
-document.addEventListener("visibilitychange",function(){setRail();if(!document.hidden){renderBell();if(Date.now()-lastLoad>600000)loadResults(false);}});
+document.addEventListener("visibilitychange",function(){setRail();if(!document.hidden){renderBell();if(Date.now()-lastLoad>600000)loadResults(false);if(session&&Date.now()-lastSync>60000)syncNow(false);}});
 
 /* ---------- Start ---------- */
 try{var cached=JSON.parse(localStorage.getItem(RKEY));if(cached&&Array.isArray(cached.draws)){draws=cached.draws.filter(validDraw);var ct=new Date(cached.updated);if(!isNaN(ct))status.textContent="Updated "+ct.toLocaleString("en-PH",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});}}catch(e){}
-setRail();showView();
+setRail();showView();renderAccount();if(session)syncNow(false);
 if(window.ResizeObserver)new ResizeObserver(setRail).observe(probe);
 ["resize","orientationchange","pageshow","load"].forEach(function(n){window.addEventListener(n,setRail);});
 [100,400,1200,3000].forEach(function(ms){setTimeout(setRail,ms);});
