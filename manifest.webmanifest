@@ -1,16 +1,29 @@
 {
-  "name": "Lotto Results",
-  "short_name": "Lotto",
-  "description": "Latest PCSO lotto results, your saved numbers and hot numbers.",
+  "name": "LottoDuo",
+  "short_name": "LottoDuo",
+  "description": "PCSO lotto draw results, ticket checker, draw schedule and history.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#080d28",
-  "theme_color": "#080d28",
+  "background_color": "#f5f7ff",
+  "theme_color": "#1741e6",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

@@ -1,6 +1,6 @@
 // Offline support. Everything from this site is fetched from the network first, so a new version or new
 // results show as soon as the phone is online; the last good copy is served when it is not.
-const CACHE = "lotto-v5";
+const CACHE = "lotto-v6";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "data/results.json"];
 
 self.addEventListener("install", event => {

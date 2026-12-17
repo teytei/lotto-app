@@ -3,563 +3,549 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lotto Results</title>
-<meta name="description" content="Latest PCSO lotto results, your saved numbers and hot numbers.">
+<title>LottoDuo</title>
+<meta name="description" content="PCSO lotto draw results, ticket checker, draw schedule and history.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Lotto">
+<meta name="apple-mobile-web-app-title" content="LottoDuo">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#f3f4fa" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#080d28" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f7ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#070c24" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Layout: phone app shell. One scrolling column, three views switched by a fixed bottom tab bar. Gold balls are the only loud element. */
-:root{--bg:#f3f4fa;--panel:#ffffff;--panel2:#e9ebf6;--ink:#0f1740;--muted:#5f678c;--line:#dcdfee;--accent:#1d3fd8;--on-accent:#ffffff;--gold:#ffcf33;--gold-ink:#1a1503;--hit:#0f9d58;
---display:"Bricolage Grotesque","Arial Narrow",Arial,sans-serif;--body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#080d28;--panel:#111a44;--panel2:#1a2558;--ink:#f1f3ff;--muted:#9ba5d2;--line:#232e66;--accent:#ffcf33;--on-accent:#0b1030;--hit:#35d68a}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#080d28;--panel:#111a44;--panel2:#1a2558;--ink:#f1f3ff;--muted:#9ba5d2;--line:#232e66;--accent:#ffcf33;--on-accent:#0b1030;--hit:#35d68a}
+/* Layout: phone = one column with a bottom tab bar. Folded Duo = the tabs and the bell sit in the system strip at the right.
+   Unfolded or tablet = two panes (results at the left, the chosen tab at the right) with the same side rail. */
+:root{--bg:#f5f7ff;--panel:#ffffff;--soft:#e9eeff;--ink:#0e1b4d;--muted:#69739a;--line:#e2e7f6;--accent:#1741e6;--on-accent:#ffffff;--gold:#ffcf33;--gold-ink:#33250a;--hit:#12a150;
+--d6:#ffe3e8;--d6i:#c81e3c;--d3:#ebe4ff;--d3i:#5b36c9;--d2:#dcf5e7;--d2i:#0d7a45;
+--display:"Outfit","Avenir Next","Segoe UI",sans-serif;--body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#070c24;--panel:#101a42;--soft:#1c2b68;--ink:#eef1ff;--muted:#9aa5d1;--line:#22306a;--accent:#6c8dff;--on-accent:#06103a;--hit:#35d68a;
+--d6:#4a1a28;--d6i:#ff9bb0;--d3:#2b2166;--d3i:#bcaaff;--d2:#123a2a;--d2i:#77e2ab}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70% 45% at 90% 0%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%),radial-gradient(60% 40% at 0% 100%,color-mix(in srgb,var(--gold) 12%,transparent),transparent 70%)}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;overscroll-behavior-y:none}
-.shell{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:22px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.4;overscroll-behavior-y:none}
 h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
-button,input{font:inherit;color:inherit}
+button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 a{color:var(--accent)}
-.view{display:flex;flex-direction:column;gap:22px}
-.view[hidden]{display:none}
-.label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 10px}
-.ball{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;font-family:var(--display);font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;color:var(--gold-ink);background:radial-gradient(circle at 32% 26%,#fff7cf 0 16%,var(--gold) 52%,#dc9f00 100%)}
-.ball.digit{border-radius:11px;background:var(--gold)}
-.ball.sm{width:34px;height:34px;font-size:14px}
-.ball.off{background:var(--panel2);color:var(--muted)}
-.ball.hit{box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--hit)}
-.balls{display:flex;flex-wrap:wrap;gap:7px}
-@keyframes pop{from{transform:scale(.55)}to{transform:scale(1)}}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{max-width:540px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(104px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px}
+.glass{background:color-mix(in srgb,var(--panel) 62%,transparent);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 28px rgba(14,27,77,.14)}
+.ball{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;font-family:var(--display);font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;background:var(--soft);color:var(--accent);box-shadow:inset 0 -2px 0 rgba(14,27,77,.08)}
+.ball.gold{color:var(--gold-ink);background:radial-gradient(circle at 34% 26%,#fff3b8 0 14%,var(--gold) 50%,#f0ac00 100%);box-shadow:0 3px 0 #c98b00}
+.ball.white{background:#fff;color:#1741e6;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.ball.gray{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--muted);box-shadow:none}
+.ball.sm{width:36px;height:36px;font-size:15px}
+.balls{display:flex;justify-content:space-between;gap:6px}
+.balls.tight{justify-content:flex-start;flex-wrap:wrap}
+.chipn{min-width:30px;height:30px;padding:0 6px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.c6{background:var(--d6);color:var(--d6i)}.c3{background:var(--d3);color:var(--d3i)}.c2{background:var(--d2);color:var(--d2i)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 2px rgba(14,27,77,.04)}
+.sel{appearance:none;-webkit-appearance:none;min-height:46px;border:1px solid var(--line);border-radius:14px;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237a86b3' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;padding:0 34px 0 14px;font-family:var(--display);font-weight:600;font-size:15px;max-width:100%}
+.sel.plain{border:0;background-color:transparent;color:var(--accent);min-height:40px;padding-left:6px}
+.btn{background:var(--accent);color:var(--on-accent);border:0;border-radius:16px;min-height:52px;padding:0 18px;font-family:var(--display);font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.ghost{background:var(--soft);color:var(--accent)}
+.btn[disabled]{opacity:.45;cursor:default}
+.link{background:none;border:0;padding:0;min-height:40px;font-family:var(--display);font-weight:600;font-size:15px;color:var(--accent);text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.small{font-size:13px;color:var(--muted);margin:0}
+.note{font-size:13px;color:var(--muted);margin:0;text-align:center}
+.view{display:flex;flex-direction:column;gap:14px;min-width:0}
+.vh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.vh h1{font-size:26px;font-weight:700;letter-spacing:-.01em}
+.sub{margin:-8px 0 0;color:var(--muted);font-size:15px}
+.sec{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sec h2{font-size:19px;font-weight:600}
 </style>
 </head>
 <body>
-<div class="shell">
+<div class="app">
 
 <style>
-.hdr{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
-.hdr h1{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1}
-.hdr h1 small{display:block;font-family:var(--body);font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
-.asof{font-size:13px;color:var(--muted);margin:0;text-align:right}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font-family:var(--display);font-weight:800;font-style:italic;font-size:24px;letter-spacing:-.02em}
+.logo b{color:var(--accent);font-weight:800}
+.bell{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0}
+.bell i{position:absolute;top:10px;right:11px;width:9px;height:9px;border-radius:50%;background:#ef3b4d;border:2px solid var(--panel)}
 </style>
-<header class="hdr">
-  <h1><small>PCSO</small>Lotto results</h1>
-  <p class="asof" id="asof"></p>
+<header class="top">
+  <a class="logo" href="#results" aria-label="LottoDuo, draw results">
+    <svg width="38" height="34" viewBox="0 0 38 34" aria-hidden="true"><circle cx="24" cy="12" r="10" fill="#1741e6"/><text x="24" y="16.5" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="11" fill="#fff">42</text><circle cx="13" cy="20" r="12" fill="#f0ac00"/><circle cx="13" cy="19" r="12" fill="#ffcf33"/><text x="13" y="24" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="14" fill="#33250a">6</text></svg>
+    <span>Lotto<b>Duo</b></span>
+  </a>
+  <button class="bell" id="bell-a" type="button" aria-label="Tonight's favorite draws" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i hidden></i></button>
 </header>
 
-<main>
+<div class="panes">
+
 <style>
-.hero{background:var(--ink);color:var(--bg);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px}
-.hero .k{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;opacity:.72;margin:0}
-.hero{container-type:inline-size}
-.hero .amt{font-family:var(--display);font-weight:800;font-size:clamp(22px,10.2cqi,46px);letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
-.hero .gname{font-family:var(--display);font-weight:700;font-size:18px}
-.hero .sub{font-size:14px;opacity:.78;margin:0}
-.hero .ball{animation:pop .5s cubic-bezier(.2,1.5,.4,1) both}
-.hero .ball:nth-child(2){animation-delay:.06s}.hero .ball:nth-child(3){animation-delay:.12s}.hero .ball:nth-child(4){animation-delay:.18s}.hero .ball:nth-child(5){animation-delay:.24s}.hero .ball:nth-child(6){animation-delay:.3s}
-.cards{display:flex;flex-direction:column;gap:10px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
-.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-.gname{font-family:var(--display);font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--g,var(--accent));flex:0 0 auto}
-.date{font-size:13px;color:var(--muted)}
-.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--muted)}
-.meta b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-.won{color:var(--hit);font-weight:600}
-.mine{align-self:flex-start;font-size:13px;font-weight:600;text-decoration:none;background:var(--panel2);color:var(--ink);border-radius:999px;padding:7px 12px}
-.hero .mine{background:rgba(255,255,255,.16);color:inherit}
-.tag{align-self:flex-start;font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted)}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.btn{background:var(--accent);color:var(--on-accent);border:0;border-radius:14px;min-height:48px;padding:0 18px;font-weight:600}
-.btn.ghost{background:var(--panel2);color:var(--ink)}
-.btn[disabled]{opacity:.45;cursor:default}
-.status{font-size:14px;color:var(--muted);margin:0;flex:1 1 180px}
-.form>.status{flex:none}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;background:var(--panel);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px;font-size:14px;font-weight:500;white-space:nowrap}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.rows{background:var(--panel);border:1px solid var(--line);border-radius:18px;margin-top:12px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:13px 16px;border-top:1px solid var(--line)}
-.row:first-child{border-top:0}
-.row .gname{font-size:15px}
-.row .sub{flex-basis:100%;font-size:13px;color:var(--muted)}
+.hero{border-radius:24px;padding:18px 20px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,#3f6bff 0,transparent 55%),linear-gradient(135deg,#1741e6,#0c2cc0);display:flex;flex-direction:column;gap:14px;box-shadow:0 14px 30px rgba(23,65,230,.28);container-type:inline-size}
+.hero-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hero h2{font-size:22px;font-weight:600}
+.hero .when{font-size:15px;opacity:.85;margin:2px 0 0}
+.hero .ball{width:clamp(38px,13.4cqi,54px);height:clamp(38px,13.4cqi,54px);font-size:clamp(16px,5.4cqi,22px)}
+.hero-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;border-top:1px solid rgba(255,255,255,.22);padding-top:12px}
+.hero-foot span{display:block;font-size:14px;opacity:.85}
+.hero-foot b{font-family:var(--display);font-weight:700;font-size:clamp(19px,7cqi,26px);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero-foot div:last-child{text-align:right}
+.mine{align-self:flex-start;font-size:13px;font-weight:600;text-decoration:none;border-radius:999px;padding:7px 12px;background:var(--soft);color:var(--accent)}
+.hero .mine{background:rgba(255,255,255,.18);color:#fff}
+.gc-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.gc-head h3{font-size:18px;font-weight:600}
+.gc-head span,.gc-foot span{font-size:14px;color:var(--muted)}
+.gc-foot{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.gc-foot b{font-family:var(--display);font-weight:600;font-size:16px;font-variant-numeric:tabular-nums}
+.drow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.drow:first-child{border-top:0;padding-top:0}.drow:last-child{padding-bottom:0}
+.drow b{font-family:var(--display);font-weight:600;font-size:16px}
+.drow div{display:flex;gap:6px}
+.upd{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
 </style>
-<section class="view" id="v-results" aria-label="Results">
-  <div id="hero"></div>
-  <div>
-    <p class="label">Latest jackpot draws</p>
-    <div class="cards" id="latest"></div>
-  </div>
-  <div class="bar">
-    <button class="btn ghost" id="refresh" type="button">Refresh results</button>
-    <p class="status" id="status" role="status"></p>
-  </div>
-  <div>
-    <p class="label">All results by draw date</p>
-    <div class="chips" id="dates"></div>
-    <div class="rows" id="day"></div>
-  </div>
+<section class="view" id="v-results" aria-label="Draw results">
+  <div class="vh"><h1>Draw results</h1><select class="sel plain" id="res-date" aria-label="Draw date"></select></div>
+  <div id="res-hero"></div>
+  <div class="view" id="res-cards"></div>
+  <div class="sec"><h2>Digit games</h2><select class="sel plain" id="res-time" aria-label="Draw time"></select></div>
+  <div class="card" id="res-digits"></div>
+  <div class="upd"><p class="small" id="status" role="status"></p><button class="link" id="refresh" type="button">Refresh</button></div>
 </section>
 
 <style>
-.form{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:14px}
-.form h2{font-size:20px;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two .sel{width:100%}
+.chk{background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.chk-top{color:#fff;background:radial-gradient(120% 90% at 100% 0%,#3f6bff 0,transparent 55%),linear-gradient(135deg,#1741e6,#0c2cc0);padding:16px 18px 20px;display:flex;flex-direction:column;gap:14px}
+.chk-top div:first-child{display:flex;justify-content:space-between;align-items:baseline}
+.chk-top h2{font-size:19px;font-weight:600}
+.chk-body{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.chk-body .gc-head h3{font-size:18px}
+.cut{border-top:2px dashed var(--line);margin:2px -18px}
+.res{display:flex;align-items:center;gap:16px}
+.ring{position:relative;width:74px;height:74px;flex:0 0 auto;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:20px}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.res h3{font-size:20px;font-weight:600}
+.res p{margin:2px 0 0;color:var(--muted);font-size:15px}
+.tks{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.tk{flex:0 0 auto;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--panel);padding:0 14px;font-size:14px;font-weight:600}
+.tk[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.num{position:relative;aspect-ratio:1;min-height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-family:var(--display);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;padding:0}
+.num{position:relative;aspect-ratio:1;min-height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-family:var(--display);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;padding:0}
 .num[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
-.num.hot::after{content:"";position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:#e5484d;border:1.5px solid var(--panel)}
+.num.hot::after{content:"";position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%;background:#ef3b4d;border:1.5px solid var(--panel)}
 .legend{font-size:13px;color:var(--muted);margin:0;display:flex;align-items:center;gap:6px}
-.legend i{width:8px;height:8px;border-radius:50%;background:#e5484d;display:inline-block}
+.legend i{width:8px;height:8px;border-radius:50%;background:#ef3b4d;display:inline-block}
 .field{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
-.field input{background:var(--bg);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:0 14px;font-size:16px;color:var(--ink)}
-.picked{min-height:42px;align-items:center}
-.picked em{font-style:normal;font-size:14px;color:var(--muted)}
-.ticket .verdict{font-size:14px;margin:0}
-.ticket .verdict b{font-family:var(--display);font-size:17px}
-.ticket.jackpot{border-color:var(--hit);box-shadow:0 0 0 2px var(--hit)}
-.ticket .best{font-size:13px;color:var(--muted);margin:0}
-.ticket .tname{font-size:13px;color:var(--muted)}
-.link{background:none;border:0;padding:0;min-height:44px;font-size:14px;font-weight:600;color:var(--muted);text-decoration:underline;align-self:flex-start}
-.empty{font-size:15px;color:var(--muted);margin:0;padding:4px 2px}
+.field input{background:var(--bg);border:1px solid var(--line);border-radius:12px;min-height:46px;padding:0 14px;font-size:16px;color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row .btn{flex:1}
 </style>
-<section class="view" id="v-my-numbers" aria-label="My numbers" hidden>
-  <form class="form" id="add">
-    <h2>Add your numbers</h2>
-    <div class="chips" id="pick-games" role="group" aria-label="Game"></div>
-    <div class="grid" id="grid" role="group" aria-label="Pick 6 numbers"></div>
-    <p class="legend"><i></i><span id="legend-text">Hot number for this game</span></p>
-    <div class="balls picked" id="picked" aria-live="polite"></div>
-    <label class="field" for="ticket-label">Name for this combination (optional)
-      <input id="ticket-label" type="text" maxlength="30" autocomplete="off" placeholder="Birthday numbers">
-    </label>
-    <div class="bar">
-      <button class="btn" id="save" type="submit" disabled>Save numbers</button>
-      <button class="btn ghost" id="clear" type="button">Clear</button>
-    </div>
-    <p class="status" id="save-status" role="status"></p>
-  </form>
-  <div>
-    <p class="label">Saved combinations</p>
-    <div class="cards" id="tickets"></div>
-  </div>
+<section class="view" id="v-checker" aria-label="Ticket checker" hidden>
+  <div class="vh"><h1>Ticket checker</h1></div>
+  <p class="sub">Compare your numbers with the draw.</p>
+  <div class="two"><select class="sel" id="chk-game" aria-label="Game"></select><select class="sel" id="chk-date" aria-label="Draw date"></select></div>
+  <div class="tks" id="chk-tickets" role="group" aria-label="Your saved numbers"></div>
+  <div class="chk" id="chk-card"></div>
+  <div class="card" id="chk-edit" hidden></div>
+  <button class="btn" id="chk-new" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Check another ticket</button>
+  <p class="note" id="chk-note">Verify your ticket with PCSO to claim a prize. Numbers are saved on this device only.</p>
 </section>
 
 <style>
-.hotcard h2{font-size:20px;font-weight:700}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{min-height:64px;border-radius:14px;border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;font-size:12px;color:var(--muted)}
+.day b{font-family:var(--display);font-weight:600;font-size:19px;color:var(--ink)}
+.day[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:0 8px 16px rgba(23,65,230,.3)}
+.day[aria-pressed="true"] b{color:var(--on-accent)}
+.day.today:not([aria-pressed="true"]){border-color:var(--accent)}
+.wkh{display:flex;justify-content:space-between;align-items:center}
+.wkh h2{font-size:18px;font-weight:600}
+.arrow{width:40px;height:40px;border:0;background:none;border-radius:50%;display:inline-grid;place-items:center;padding:0}
+.grp{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--muted);margin:4px 2px -4px}
+.grp b{font-family:var(--display);font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px}
+.srow{display:flex;align-items:center;gap:14px;padding:11px 0;border-top:1px solid var(--line)}
+.srow:first-child{border-top:0;padding-top:0}.srow:last-child{padding-bottom:0}
+.srow span.name{flex:1;font-family:var(--display);font-weight:600;font-size:17px}
+.tag{min-width:48px;height:36px;border-radius:10px;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:14px;background:var(--soft);color:var(--accent)}
+.sw{position:relative;width:52px;height:32px;border-radius:999px;border:0;background:color-mix(in srgb,var(--ink) 16%,transparent);padding:0;flex:0 0 auto;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+.sw[aria-checked="true"]{background:var(--accent)}
+.sw[aria-checked="true"]::after{transform:translateX(20px)}
+</style>
+<section class="view" id="v-schedule" aria-label="Draw schedule" hidden>
+  <div class="vh"><h1>Draw schedule</h1></div>
+  <p class="sub">Mark your favorite games. The bell shows which of them draw today.</p>
+  <div class="wkh"><h2 id="sch-month"></h2><div><button class="arrow" id="sch-prev" type="button" aria-label="Previous week"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button class="arrow" id="sch-next" type="button" aria-label="Next week"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div>
+  <div class="wk" id="sch-week"></div>
+  <div class="grp"><b>2 PM, 5 PM &amp; 9 PM</b><span>Daily</span></div>
+  <div class="card" id="sch-daily"></div>
+  <div class="grp"><b>9 PM</b><span id="sch-dayname"></span></div>
+  <div class="card" id="sch-night"></div>
+  <p class="note">All times are in Philippine time (PHT). This app cannot ring or send a notification.</p>
+</section>
+
+<style>
+.pills{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.pill{flex:0 0 auto;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--panel);padding:0 13px;font-family:var(--display);font-weight:600;font-size:14px}
+.pill[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.hrow{display:flex;flex-direction:column;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.hrow:first-child{border-top:0;padding-top:0}.hrow:last-child{padding-bottom:0}
+.hrow.line{flex-direction:row;justify-content:space-between;align-items:center}
+.hrow.line div{display:flex;gap:6px}
 .hotlist{display:flex;flex-wrap:wrap;gap:12px 10px}
 .hotitem{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .heat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.cell{position:relative;aspect-ratio:1;border-radius:10px;display:grid;place-items:center;background:var(--panel2);overflow:hidden;font-family:var(--display);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.cell{position:relative;aspect-ratio:1;border-radius:10px;display:grid;place-items:center;background:var(--soft);overflow:hidden;font-family:var(--display);font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
 .cell::before{content:"";position:absolute;inset:0;background:var(--gold);opacity:var(--o,0)}
 .cell span{position:relative}
-.cell small{position:absolute;right:4px;bottom:2px;font-family:var(--body);font-size:9px;font-weight:500;opacity:.75}
+.cell small{position:absolute;right:4px;bottom:2px;font-family:var(--body);font-size:9px;opacity:.75}
 .cell.strong{color:var(--gold-ink)}
 .cell.yours{box-shadow:inset 0 0 0 2.5px var(--hit)}
-.small{font-size:13px;color:var(--muted);margin:0}
 </style>
-<section class="view" id="v-hot-numbers" aria-label="Hot numbers" hidden>
-  <div class="chips" id="hot-games" role="group" aria-label="Game"></div>
-  <div class="card hotcard">
-    <h2 id="hot-title">Hot numbers</h2>
-    <p class="small" id="hot-range"></p>
-    <div class="hotlist" id="hot-top"></div>
-  </div>
-  <div class="card hotcard">
-    <h2>Every number</h2>
-    <p class="small">Brighter means drawn more often. The small figure is the count. A green outline marks numbers in your saved combinations.</p>
-    <div class="heat" id="heat"></div>
-  </div>
-  <p class="small">Every number has the same chance in each draw. Past counts describe what happened and do not predict the next draw.</p>
+<section class="view" id="v-history" aria-label="Draw history" hidden>
+  <div class="vh"><h1>Draw history</h1></div>
+  <div class="pills" id="his-modes" role="group" aria-label="Show"></div>
+  <div class="view" id="his-body"></div>
 </section>
-</main>
 
-<p class="small">Results are a convenience copy from GMA News and Inquirer listings of PCSO draws, added each night after the 9 PM draw. Confirm against the official draw at <a href="https://www.pcso.gov.ph/SearchLottoResult.aspx">pcso.gov.ph</a> before claiming or discarding a ticket. Saved combinations are only compared with draws; they are not tickets.</p>
-
+</div>
 </div>
 
 <style>
-/* Glass: a translucent, blurred surface with a light edge, used for the tab bar and the side rail. */
-.glass{background:color-mix(in srgb,var(--panel) 58%,transparent);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.08),0 10px 30px rgba(0,0,0,.22)}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;pointer-events:none;padding:0 calc(14px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
-.tabs .grp{pointer-events:auto;display:flex;gap:4px;padding:5px;border-radius:999px}
-.tabs .grp-act{display:none}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:5}
+.dock .bell{display:none}
+.tabs{display:flex;justify-content:space-around;padding:0 calc(6px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(6px + env(safe-area-inset-left));border-radius:0;border-width:1px 0 0}
+.tab{position:relative;flex:1;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-family:var(--display);font-size:12px;font-weight:600;color:var(--muted)}
+.tab[aria-current="page"]{color:var(--accent)}
+.tab[aria-current="page"]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
 .rail-probe{position:fixed;top:0;left:0;height:0;width:env(safe-area-inset-right,0px);visibility:hidden;pointer-events:none}
-.tab{min-width:98px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 10px;text-decoration:none;font-family:inherit;font-size:11px;font-weight:600;color:var(--muted);border:0;background:none;border-radius:999px}
-.tab[aria-current="page"]{background:color-mix(in srgb,var(--ink) 13%,transparent);color:var(--ink)}
-/* Folded, or any screen with a wide system strip at the right: the controls move into that strip as round glass buttons, under the system's own icons. */
-html.rail .tabs{left:auto;right:0;top:172px;bottom:auto;width:var(--rail);flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;padding:0}
-html.rail .tabs .grp{flex-direction:column;gap:6px;padding:5px}
-html.rail .tabs .grp-act{display:flex}
-html.rail .tab{min-width:0;width:46px;height:46px;min-height:0;padding:0;border-radius:50%}
-html.rail .tab span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-html.rail .shell{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
-html.rail #refresh{display:none}
-/* Unfolded, or a tablet: two columns. */
-[hidden]{display:none!important}
-@media (min-width:640px){
- .shell{max-width:1040px;gap:26px}
- .view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px 26px;align-items:start}
- #v-results>:nth-child(2){grid-column:2;grid-row:1/span 3}
- #v-hot-numbers>:nth-child(1),#v-hot-numbers>:nth-child(4){grid-column:1/-1}
- .hdr h1{font-size:32px}
-}
+/* Side rail: folded Duo (wide right safe area) and wide screens. */
+html.rail .dock{left:auto;top:0;width:var(--rail);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(20px + env(safe-area-inset-top)) 0 calc(16px + env(safe-area-inset-bottom));pointer-events:none}
+html.rail.inset .dock{padding-top:172px}
+html.rail .dock>*{pointer-events:auto}
+html.rail .dock .bell{display:grid;width:50px;height:50px}
+html.rail .top .bell{display:none}
+html.rail .tabs{flex-direction:column;justify-content:flex-start;gap:4px;padding:6px;border-radius:30px;border-width:1px;width:calc(var(--rail) - 14px);max-width:84px}
+html.rail .tab{flex:none;min-height:66px;border-radius:24px;font-size:11px}
+html.rail .tab[aria-current="page"]{background:var(--soft)}
+html.rail .tab[aria-current="page"]::before{display:none}
+html.rail .app{padding-right:calc(var(--rail) + 14px);padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+html.wide .app{max-width:1080px}
+html.wide .panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:start}
+.pop{position:fixed;z-index:9;top:calc(70px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));width:min(320px,calc(100vw - 28px));border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+html.rail .pop{right:calc(var(--rail) + 8px);top:calc(20px + env(safe-area-inset-top))}
+html.rail.inset .pop{top:172px}
+.pop h2{font-size:18px;font-weight:600}
+.pop .srow span.name{font-size:16px}
+.pop .srow em{font-style:normal;font-size:14px;color:var(--muted)}
 </style>
-<nav class="tabs" aria-label="Sections">
-  <div class="grp grp-act glass"><button class="tab" id="rail-refresh" type="button" aria-label="Refresh results"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19 5v4h-4"/></svg><span>Refresh</span></button></div>
-  <div class="grp glass">
-    <a class="tab" href="#results" data-view="results"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="9.3" cy="9.3" r="1.5" fill="currentColor" stroke="none"/></svg><span>Results</span></a>
-    <a class="tab" href="#my-numbers" data-view="my-numbers"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M9.5 12.2l1.8 1.8 3.4-3.8"/></svg><span>My numbers</span></a>
-    <a class="tab" href="#hot-numbers" data-view="hot-numbers"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c.6 2.8 4.5 4.6 4.5 9a4.5 4.5 0 0 1-9 0c0-1.7.7-3 1.6-3.9.2 1.3.9 2.1 1.7 2.1.1-2.6-.4-4.9 1.2-7.2z"/></svg><span>Hot numbers</span></a>
-  </div>
-</nav>
+<aside class="dock">
+  <button class="bell glass" id="bell-b" type="button" aria-label="Tonight's favorite draws" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i hidden></i></button>
+  <nav class="tabs glass" aria-label="Sections">
+    <a class="tab" href="#results" data-view="results"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>Results</a>
+    <a class="tab" href="#checker" data-view="checker"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/></svg>Checker</a>
+    <a class="tab" href="#schedule" data-view="schedule"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M8 14h2M14 14h2" /></svg>Schedule</a>
+    <a class="tab" href="#history" data-view="history"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 5v4h4M12 8v4.5l3 1.8"/></svg>History</a>
+  </nav>
+</aside>
+<div class="pop glass" id="pop" role="dialog" aria-label="Today's favorite draws" hidden></div>
 
 <script>
 (function(){
 "use strict";
-var GAMES={
- "Ultra Lotto 6/58":{n:6,max:58,color:"#e5484d",major:1},
- "Grand Lotto 6/55":{n:6,max:55,color:"#3b82f6",major:1},
- "Super Lotto 6/49":{n:6,max:49,color:"#f08c00",major:1},
- "Mega Lotto 6/45":{n:6,max:45,color:"#12a150",major:1},
- "Lotto 6/42":{n:6,max:42,color:"#8b5cf6",major:1},
- "6D Lotto":{n:6,digit:1,color:"#0e9aa7"},
- "4D Lotto":{n:4,digit:1,color:"#0e9aa7"},
- "3D Lotto 2PM":{n:3,digit:1,color:"#7c86ad"},"3D Lotto 5PM":{n:3,digit:1,color:"#7c86ad"},"3D Lotto 9PM":{n:3,digit:1,color:"#7c86ad"},
- "2D Lotto 2PM":{n:2,max:31,color:"#7c86ad"},"2D Lotto 5PM":{n:2,max:31,color:"#7c86ad"},"2D Lotto 9PM":{n:2,max:31,color:"#7c86ad"}
-};
-var ORDER=Object.keys(GAMES);
-var MAJOR=ORDER.filter(function(n){return GAMES[n].major;});
-// [date, game, numbers, jackpot in pesos, jackpot winners or null]
-var BASE=[
- ["2026-12-16","Grand Lotto 6/55",[11,42,53,30,46,2],50485537.55,0],
- ["2026-12-16","Mega Lotto 6/45",[40,43,19,39,12,24],34271482.26,0],
- ["2026-12-16","4D Lotto",[5,8,7,6],71856,14],
- ["2026-12-16","3D Lotto 2PM",[0,9,7],4500,70],
- ["2026-12-16","3D Lotto 5PM",[4,2,4],4500,299],
- ["2026-12-16","3D Lotto 9PM",[7,0,3],4500,277],
- ["2026-12-16","2D Lotto 2PM",[29,19],4000,206],
- ["2026-12-16","2D Lotto 5PM",[26,20],4000,214],
- ["2026-12-16","2D Lotto 9PM",[20,23],4000,248],
- ["2026-12-13","Ultra Lotto 6/58",[52,31,28,48,47,20],713194552.89,0],
- ["2026-12-13","Super Lotto 6/49",[33,12,29,45,39,21],25000000,0],
- ["2026-12-13","3D Lotto 2PM",[7,9,0],4500,null],
- ["2026-12-13","3D Lotto 5PM",[4,0,1],4500,null],
- ["2026-12-13","3D Lotto 9PM",[2,2,7],4500,null],
- ["2026-12-13","2D Lotto 2PM",[10,12],4000,null],
- ["2026-12-13","2D Lotto 5PM",[1,31],4000,null],
- ["2026-12-13","2D Lotto 9PM",[3,7],4000,null],
- ["2026-12-12","Grand Lotto 6/55",[16,35,36,23,4,24],45733776.89,null],
- ["2026-12-12","Lotto 6/42",[31,30,37,41,16,12],38823945.38,null],
- ["2026-12-12","6D Lotto",[6,3,9,0,2,6],239052.68,null],
- ["2026-12-12","3D Lotto 2PM",[5,7,9],4500,null],
- ["2026-12-12","3D Lotto 5PM",[3,3,5],4500,null],
- ["2026-12-12","3D Lotto 9PM",[4,1,5],4500,null],
- ["2026-12-12","2D Lotto 2PM",[27,7],4000,null],
- ["2026-12-12","2D Lotto 5PM",[10,27],4000,null],
- ["2026-12-12","2D Lotto 9PM",[3,28],4000,null],
- ["2026-12-11","Ultra Lotto 6/58",[29,4,21,33,17,49],695787067.71,null],
- ["2026-12-11","Mega Lotto 6/45",[6,13,24,34,27,18],25215843.92,null],
- ["2026-12-11","4D Lotto",[3,5,3,5],21861,null],
- ["2026-12-11","3D Lotto 2PM",[3,7,1],4500,null],
- ["2026-12-11","3D Lotto 5PM",[6,4,0],4500,null],
- ["2026-12-11","3D Lotto 9PM",[7,9,6],4500,null],
- ["2026-12-11","2D Lotto 2PM",[25,11],4000,null],
- ["2026-12-11","2D Lotto 5PM",[31,17],4000,null],
- ["2026-12-11","2D Lotto 9PM",[3,8],4000,null]
-].map(function(r){return {date:r[0],game:r[1],nums:r[2],jackpot:r[3],winners:r[4],web:false};});
+var MAJOR={"Ultra Lotto 6/58":{max:58,tag:"6/58",nights:[0,2,5]},"Grand Lotto 6/55":{max:55,tag:"6/55",nights:[1,3,6]},"Super Lotto 6/49":{max:49,tag:"6/49",nights:[0,2,4]},"Mega Lotto 6/45":{max:45,tag:"6/45",nights:[1,3,5]},"Lotto 6/42":{max:42,tag:"6/42",nights:[2,4,6]}};
+var MAJORS=Object.keys(MAJOR);
+var DIGIT={"6D Lotto":6,"4D Lotto":4,"3D Lotto 2PM":3,"3D Lotto 5PM":3,"3D Lotto 9PM":3};
+var PAIR=["2D Lotto 2PM","2D Lotto 5PM","2D Lotto 9PM"];
+var NIGHT_DIGIT={"6D Lotto":[2,4,6],"4D Lotto":[1,3,5]};
+var TIMES=["2PM","5PM","9PM"],TIME_LABEL={"2PM":"2:00 PM","5PM":"5:00 PM","9PM":"9:00 PM"};
 // Older jackpot-game draws, used for hot numbers and past matches: game -> [yyyymmdd, n1..n6]
 var HIST_RAW={"Ultra Lotto 6/58":[["20250727",23,40,38,39,50,42],["20250729",5,7,18,28,48,32],["20250801",3,13,7,44,15,10],["20250803",45,46,17,44,37,12],["20250805",50,21,37,22,39,48],["20250808",43,4,52,41,15,6],["20250810",15,47,13,30,57,3],["20250812",14,33,50,57,22,39],["20250815",47,5,34,24,4,7],["20250817",17,26,2,28,57,54],["20250819",15,43,7,40,52,29],["20250822",1,34,44,27,57,16],["20250824",35,29,42,56,43,28],["20250826",31,4,36,35,16,50],["20250829",41,1,19,57,27,11],["20250831",52,43,14,50,18,45],["20250902",36,58,49,22,25,40],["20250905",47,36,19,38,29,20],["20250907",40,54,29,31,50,19],["20250909",23,52,38,31,15,54],["20250912",30,57,27,46,26,22],["20250914",5,17,18,2,45,57],["20250916",34,24,32,1,27,3],["20250919",19,47,10,31,22,9],["20250921",19,21,49,51,28,54],["20250923",55,17,47,49,33,40],["20250926",48,33,2,1,11,27],["20250928",50,17,25,14,33,36],["20250930",41,32,46,28,29,39],["20251003",18,15,50,58,41,51],["20251005",16,45,46,12,2,50],["20251007",43,13,58,23,35,17],["20251010",14,1,3,12,49,19],["20251012",32,41,4,16,11,30],["20251014",51,31,22,48,44,34],["20251017",2,32,30,5,54,52],["20251019",16,9,25,17,10,15],["20251021",34,29,4,17,15,32],["20251024",35,15,23,49,6,39],["20251026",46,49,8,43,10,40],["20251028",37,16,23,5,51,57],["20251031",20,12,7,17,31,39],["20251102",30,28,47,50,19,51],["20251104",37,38,12,2,4,44],["20251107",18,29,44,50,46,22],["20251109",25,7,57,19,22,28],["20251111",53,8,46,40,19,18],["20251114",39,1,8,14,48,6],["20251116",37,12,13,29,10,14],["20251118",49,30,44,37,5,18],["20251121",34,41,22,49,52,26],["20251123",14,46,39,28,26,20],["20251125",40,31,6,19,36,42],["20251128",33,41,32,48,16,38],["20251130",26,8,20,3,58,28],["20251202",40,45,54,56,24,57],["20251205",13,55,28,48,36,20],["20251207",39,34,49,56,14,33],["20251209",22,47,26,29,36,8],["20251212",27,45,48,40,15,58],["20251214",49,43,14,6,18,19],["20251216",35,37,14,1,43,12],["20251219",35,23,50,7,31,2],["20251221",8,42,51,14,17,49],["20251223",6,43,54,12,11,13],["20251226",17,4,50,19,46,28],["20251228",28,44,31,12,3,23],["20251230",20,51,13,56,37,49],["20260102",44,56,17,24,30,53],["20260104",19,50,20,51,37,52],["20260106",12,30,3,8,34,54],["20260109",33,15,57,23,30,53],["20260111",44,51,31,32,9,35],["20260113",28,44,11,43,33,45],["20260116",17,5,35,15,19,37],["20260118",38,55,56,2,22,3],["20260120",54,52,5,22,49,20],["20260123",8,33,21,13,19,25],["20260125",39,37,4,11,2,9],["20260127",25,50,6,46,27,7],["20260130",2,45,43,57,44,49],["20260201",30,17,20,28,55,23],["20260203",35,55,40,12,13,31],["20260206",50,28,37,34,6,11],["20260208",58,35,30,29,13,21],["20260210",54,26,37,35,31,29],["20260213",50,41,18,34,40,58],["20260215",56,26,57,33,52,23],["20260217",30,32,56,43,27,50],["20260220",28,48,51,58,56,53],["20260222",36,43,13,3,12,30],["20260224",47,26,30,41,27,49],["20260227",51,32,19,41,12,1],["20260301",33,57,47,7,31,23],["20260303",30,40,1,24,4,21],["20260306",37,34,13,26,6,54],["20260308",44,7,9,28,6,17],["20260310",42,58,35,2,51,26],["20260313",6,17,12,58,15,11],["20260315",51,54,37,36,42,57],["20260317",29,52,49,55,25,9],["20260320",47,19,23,34,20,37],["20260322",14,8,22,50,58,19],["20260324",16,20,12,18,48,50],["20260327",12,57,16,1,42,51],["20260329",45,49,34,52,9,28],["20260331",36,7,29,26,58,9],["20260405",33,40,53,22,32,8],["20260407",17,31,50,43,15,10],["20260410",50,6,14,24,57,38],["20260412",2,21,42,34,31,8],["20260414",30,19,20,58,9,22],["20260417",24,28,20,52,26,36],["20260419",40,50,13,33,15,58],["20260421",58,34,43,5,40,3],["20260424",37,42,36,21,47,27],["20260426",48,56,29,39,55,45],["20260428",9,47,32,39,45,33],["20260501",53,37,16,45,5,29],["20260503",32,53,51,15,36,17],["20260505",1,58,25,43,26,16],["20260508",35,20,54,51,8,2],["20260510",54,45,8,21,52,31],["20260512",56,16,28,36,50,25],["20260515",2,1,38,15,14,47],["20260517",39,37,35,45,16,52],["20260519",6,38,9,26,48,14],["20260522",45,20,16,33,40,28],["20260524",50,12,20,57,14,21],["20260526",2,11,12,16,55,46],["20260529",47,21,43,20,5,37],["20260531",9,53,43,39,3,47],["20260602",39,36,12,41,4,20],["20260605",20,45,13,31,7,27],["20260607",53,1,4,45,51,22],["20260609",42,7,23,41,56,44],["20260612",40,27,10,9,53,29],["20260614",17,3,25,57,30,43],["20260616",26,8,55,48,5,51],["20260619",43,53,8,45,20,11],["20260621",15,5,45,11,17,39],["20260623",4,21,41,40,39,52],["20260626",53,54,44,57,51,7],["20260628",46,56,8,1,3,5],["20260630",14,43,54,52,11,58],["20260703",15,25,54,27,8,56],["20260705",16,38,47,49,33,46],["20260707",50,22,58,57,43,29],["20260712",18,4,11,34,43,38],["20260714",1,23,17,48,58,34]],"Grand Lotto 6/55":[["20250804",44,8,12,29,5,39],["20250806",17,25,4,11,37,52],["20250809",42,30,49,6,3,45],["20250811",40,17,12,29,11,48],["20250813",48,45,23,30,43,17],["20250816",7,45,32,42,6,28],["20250818",48,28,35,26,5,41],["20250820",9,45,21,39,14,6],["20250823",24,35,41,15,45,13],["20250825",11,17,38,1,7,49],["20250827",1,31,13,43,33,20],["20250830",2,40,31,17,43,10],["20250901",54,20,24,30,39,29],["20250903",43,9,41,18,48,27],["20250906",29,4,34,20,1,48],["20250908",14,45,24,55,44,16],["20250910",52,50,8,45,4,48],["20250913",39,33,30,53,1,23],["20250915",49,46,45,2,33,25],["20250917",41,44,40,9,26,49],["20250920",35,55,9,44,33,7],["20250922",27,31,15,36,23,54],["20250924",45,19,21,50,28,20],["20250927",2,21,32,37,45,30],["20250929",5,37,17,10,47,54],["20251001",46,34,13,20,1,17],["20251004",25,28,1,42,13,50],["20251006",21,27,51,19,14,53],["20251008",31,45,44,54,42,28],["20251011",15,37,17,26,6,40],["20251013",39,55,1,2,31,12],["20251015",22,46,24,4,23,38],["20251018",5,35,27,52,39,28],["20251020",50,51,18,12,15,23],["20251022",44,22,2,42,26,39],["20251025",49,8,12,29,22,18],["20251027",14,39,42,35,25,30],["20251029",41,3,49,48,13,19],["20251101",50,12,27,7,47,5],["20251103",42,41,21,5,45,11],["20251105",48,2,51,30,49,20],["20251108",3,32,7,37,42,21],["20251110",53,48,24,36,39,7],["20251112",10,13,16,36,5,12],["20251115",11,52,14,21,30,7],["20251117",5,44,40,12,50,22],["20251119",28,50,32,12,8,38],["20251122",3,40,11,53,39,26],["20251124",36,43,44,45,11,41],["20251126",24,42,33,19,6,20],["20251129",17,15,41,27,25,10],["20251201",38,41,42,2,5,49],["20251203",54,50,14,2,25,38],["20251206",52,8,35,37,42,32],["20251208",36,22,49,51,45,5],["20251210",53,30,6,17,11,45],["20251213",46,52,9,37,40,17],["20251215",25,54,15,38,45,28],["20251217",14,8,1,51,39,48],["20251220",5,45,3,35,49,42],["20251222",53,38,23,1,10,18],["20251224",18,13,39,51,19,21],["20251227",41,16,45,20,52,1],["20251229",44,25,14,52,45,38],["20251231",50,1,41,40,32,35],["20260103",13,42,6,45,24,33],["20260105",20,15,33,50,3,45],["20260107",34,41,44,37,38,19],["20260110",32,13,31,8,14,44],["20260112",47,43,36,9,7,11],["20260114",2,48,43,41,42,11],["20260117",40,7,49,19,34,23],["20260119",28,9,41,22,48,7],["20260121",34,28,48,25,55,3],["20260124",24,19,16,33,36,6],["20260126",19,1,37,7,41,51],["20260128",13,53,36,11,39,15],["20260131",54,37,20,15,21,10],["20260202",44,30,17,1,19,50],["20260204",45,49,33,43,38,54],["20260207",55,2,43,10,14,13],["20260209",44,39,47,31,26,2],["20260211",3,14,25,13,23,22],["20260214",42,41,48,24,22,44],["20260216",35,16,54,21,4,6],["20260218",14,28,37,41,10,51],["20260221",9,23,3,49,50,1],["20260223",20,23,5,35,33,45],["20260225",23,17,52,4,34,27],["20260228",14,51,28,6,27,8],["20260302",5,7,18,33,38,27],["20260304",33,13,44,50,47,42],["20260307",17,44,2,5,28,45],["20260309",38,32,8,20,19,9],["20260311",50,24,34,21,45,3],["20260314",24,33,48,42,5,22],["20260316",42,27,16,54,50,20],["20260318",5,6,15,53,17,55],["20260321",2,18,47,12,32,11],["20260323",43,33,10,26,42,14],["20260325",29,25,44,39,13,5],["20260328",1,18,51,19,21,5],["20260330",27,34,31,54,23,3],["20260401",32,42,17,55,50,19],["20260406",54,28,47,36,35,29],["20260408",23,24,9,40,13,17],["20260411",52,10,50,53,26,28],["20260413",51,54,39,50,24,40],["20260415",32,43,20,46,9,15],["20260418",4,25,9,54,15,31],["20260420",33,36,17,40,22,45],["20260422",30,43,51,44,46,32],["20260425",41,43,35,15,10,40],["20260427",43,19,20,12,21,51],["20260429",42,2,54,35,41,49],["20260502",48,33,17,2,37,10],["20260504",33,13,47,46,17,25],["20260506",5,40,27,24,55,22],["20260509",42,48,19,43,5,2],["20260511",40,52,32,46,20,7],["20260513",39,29,45,2,38,43],["20260516",9,6,19,46,39,48],["20260518",47,44,26,29,38,51],["20260520",41,8,45,27,9,10],["20260523",52,36,38,12,48,42],["20260525",48,42,23,18,55,33],["20260527",33,46,43,19,38,42],["20260530",19,37,21,39,9,22],["20260601",36,4,9,44,42,24],["20260603",19,42,53,2,46,3],["20260606",32,36,29,19,8,30],["20260608",50,43,24,1,7,15],["20260610",53,19,8,34,38,52],["20260613",16,43,21,22,26,50],["20260615",8,44,43,24,4,11],["20260617",55,31,46,37,48,1],["20260620",24,10,55,36,4,41],["20260622",37,32,23,35,53,18],["20260624",22,51,17,23,54,29],["20260627",38,27,33,32,49,31],["20260629",1,17,50,25,26,12],["20260701",26,42,6,46,44,32],["20260704",14,15,23,13,45,9],["20260706",49,4,25,55,18,42],["20260708",20,32,48,52,46,54],["20260711",38,47,42,44,31,39],["20260713",51,15,26,37,6,55],["20260715",20,3,48,9,33,13],["20260718",6,2,21,25,44,48],["20260720",29,20,23,3,14,40]],"Super Lotto 6/49":[["20250803",29,43,37,10,25,26],["20250805",43,38,39,6,11,49],["20250807",49,47,16,41,20,15],["20250810",10,34,6,30,44,24],["20250812",35,44,21,16,27,34],["20250814",34,36,28,22,48,19],["20250817",4,22,44,34,30,33],["20250819",17,27,21,30,15,12],["20250821",36,15,47,10,1,41],["20250824",24,8,15,45,43,46],["20250826",25,16,31,27,46,35],["20250828",16,49,14,17,22,6],["20250831",23,32,45,5,18,43],["20250902",38,11,16,31,21,7],["20250904",2,32,17,6,10,4],["20250907",45,21,49,10,26,5],["20250909",32,22,8,29,15,5],["20250911",24,2,44,45,28,11],["20250914",40,41,8,26,45,10],["20250916",34,37,41,48,46,33],["20250918",45,3,18,25,23,36],["20250921",7,40,3,27,35,46],["20250923",25,41,8,16,14,38],["20250925",31,6,7,25,27,46],["20250928",19,42,12,8,22,4],["20250930",45,44,8,23,21,2],["20251002",26,6,28,41,46,25],["20251005",14,13,16,42,21,7],["20251007",27,30,45,10,5,23],["20251009",22,48,20,36,10,8],["20251012",28,11,16,36,4,13],["20251014",41,1,32,26,38,49],["20251016",41,2,38,37,22,44],["20251019",42,28,39,29,26,10],["20251021",31,4,36,27,2,39],["20251023",25,14,26,40,4,22],["20251026",22,18,42,21,31,38],["20251028",12,7,37,28,23,48],["20251030",10,45,3,19,4,13],["20251102",33,26,37,24,36,45],["20251104",6,10,38,47,8,44],["20251106",47,48,1,16,11,41],["20251109",37,31,6,26,29,14],["20251111",4,25,20,14,12,5],["20251113",47,29,45,48,26,46],["20251116",1,7,32,17,34,38],["20251118",37,32,43,20,34,44],["20251120",49,19,28,40,43,9],["20251123",30,22,47,23,18,12],["20251125",27,18,13,7,16,49],["20251127",3,16,7,35,42,38],["20251130",6,32,3,21,10,7],["20251202",9,14,48,17,44,26],["20251204",35,24,16,26,44,28],["20251207",48,43,36,10,26,44],["20251209",9,34,32,1,42,30],["20251211",34,45,48,31,30,44],["20251214",42,43,37,9,45,36],["20251216",10,30,13,19,32,26],["20251218",17,32,7,25,45,21],["20251221",24,49,6,21,4,33],["20251223",12,10,41,16,4,27],["20251225",44,3,29,45,34,16],["20251228",14,21,39,34,1,18],["20251230",8,5,36,24,29,39],["20260101",23,30,19,18,41,21],["20260104",35,19,13,39,23,24],["20260106",48,33,27,18,5,36],["20260108",9,11,30,12,24,26],["20260111",32,26,12,22,30,36],["20260113",15,28,26,6,27,25],["20260115",14,24,10,5,15,11],["20260118",35,32,20,37,5,19],["20260120",5,15,23,2,3,4],["20260122",10,26,24,36,1,48],["20260125",42,44,23,3,31,26],["20260127",41,23,26,33,10,20],["20260129",10,34,7,15,5,31],["20260201",8,10,15,25,21,2],["20260203",39,15,2,12,7,18],["20260205",12,42,17,49,16,36],["20260208",14,39,4,34,11,9],["20260210",28,3,27,34,30,20],["20260212",2,37,24,21,36,40],["20260215",27,48,40,3,25,15],["20260217",17,45,15,49,26,40],["20260219",9,31,40,34,42,43],["20260222",14,17,5,2,43,16],["20260224",20,6,42,13,47,28],["20260226",22,44,13,30,26,46],["20260301",19,23,6,17,12,37],["20260303",2,44,13,29,8,41],["20260305",23,37,48,44,39,25],["20260308",32,14,13,7,15,26],["20260310",42,46,32,19,44,16],["20260312",38,34,3,1,10,41],["20260315",23,9,25,32,22,24],["20260317",33,9,22,37,44,25],["20260319",21,20,32,4,43,13],["20260322",31,16,45,10,47,32],["20260324",31,16,32,19,45,26],["20260326",46,4,19,25,33,2],["20260329",15,9,33,18,22,6],["20260331",22,42,18,28,8,17],["20260405",39,30,18,29,44,42],["20260407",25,4,46,44,28,36],["20260409",10,27,28,2,14,6],["20260412",49,29,7,26,43,48],["20260414",23,47,11,35,38,20],["20260416",27,35,24,31,9,34],["20260419",16,43,21,35,14,37],["20260421",45,10,36,43,13,19],["20260423",11,35,40,1,18,8],["20260426",44,48,9,33,1,34],["20260428",27,9,34,5,16,42],["20260430",40,41,24,23,46,42],["20260503",37,35,44,47,43,14],["20260505",44,3,8,31,6,49],["20260507",47,11,24,33,48,2],["20260510",3,16,11,4,14,38],["20260512",24,15,6,44,40,23],["20260514",4,25,24,12,19,43],["20260517",27,14,46,18,11,17],["20260519",49,35,44,4,14,5],["20260521",9,28,21,2,37,23],["20260524",33,24,12,13,4,9],["20260526",10,49,30,21,48,45],["20260528",39,40,1,47,29,17],["20260531",18,21,7,43,11,3],["20260602",36,27,5,14,40,8],["20260604",27,3,2,11,16,25],["20260607",41,31,44,25,42,33],["20260609",43,22,15,4,3,17],["20260611",40,13,14,24,8,21],["20260614",16,7,47,8,4,6],["20260616",28,20,36,33,2,17],["20260618",27,26,21,6,20,16],["20260621",44,13,27,33,24,42],["20260623",44,8,32,42,12,27],["20260625",49,19,15,46,25,36],["20260628",32,1,35,23,14,29],["20260630",26,47,5,44,10,22],["20260702",23,22,38,5,48,44],["20260705",14,15,33,40,2,34],["20260707",26,18,42,19,11,3],["20260709",44,23,21,16,36,10],["20260712",17,47,49,46,35,32],["20260714",18,11,37,22,36,17],["20260716",5,34,18,26,23,9],["20260719",2,41,15,28,37,25]],"Mega Lotto 6/45":[["20250804",34,16,5,33,28,24],["20250806",2,35,37,10,44,24],["20250808",4,28,2,41,1,6],["20250811",40,10,16,28,7,9],["20250813",41,36,2,8,34,30],["20250815",7,13,3,17,12,23],["20250818",19,35,16,4,42,14],["20250820",43,38,30,11,2,14],["20250822",40,33,42,6,20,17],["20250825",40,5,16,3,20,27],["20250827",37,35,39,25,27,44],["20250829",31,7,33,12,36,20],["20250901",38,3,36,15,27,33],["20250903",10,39,43,33,14,9],["20250905",4,34,31,25,18,41],["20250908",39,28,8,44,34,31],["20250910",3,5,20,42,31,38],["20250912",27,2,45,37,36,10],["20250915",20,9,21,30,43,44],["20250917",17,9,6,38,16,36],["20250919",3,40,39,41,26,33],["20250922",45,8,39,35,26,24],["20250924",42,10,32,15,29,23],["20250926",10,36,19,24,6,15],["20250929",30,20,23,40,12,14],["20251001",17,1,45,15,35,29],["20251003",42,6,1,25,17,34],["20251006",45,26,18,38,17,40],["20251008",25,28,42,17,1,22],["20251010",17,1,13,14,42,33],["20251013",38,19,16,35,18,41],["20251015",34,11,8,39,1,38],["20251017",1,25,43,18,6,23],["20251020",20,6,40,24,29,41],["20251022",5,25,10,4,8,42],["20251024",8,25,41,32,34,1],["20251027",17,9,40,21,4,3],["20251029",24,29,36,9,38,43],["20251031",8,27,45,42,33,15],["20251103",1,32,41,43,21,45],["20251105",28,9,45,34,25,32],["20251107",24,28,36,42,34,8],["20251110",38,27,17,23,31,6],["20251112",14,26,31,36,25,45],["20251114",22,14,16,23,36,4],["20251117",28,31,4,16,24,41],["20251119",27,33,24,29,13,5],["20251121",19,2,41,24,4,39],["20251124",25,14,28,17,20,41],["20251126",29,22,25,37,41,34],["20251128",1,5,37,31,18,19],["20251201",22,7,1,12,28,37],["20251203",1,45,31,5,29,19],["20251205",13,3,45,42,21,4],["20251208",4,10,30,19,8,38],["20251210",30,42,15,25,40,28],["20251212",27,10,24,6,25,20],["20251215",10,21,23,30,1,15],["20251217",36,27,7,4,35,14],["20251219",7,43,35,44,33,41],["20251222",4,41,15,16,14,36],["20251224",27,24,12,18,42,3],["20251226",36,20,18,32,6,24],["20251229",5,35,19,38,34,8],["20251231",11,20,17,22,8,26],["20260102",44,21,19,10,18,11],["20260105",9,2,3,27,21,45],["20260107",6,3,7,24,21,9],["20260109",43,35,18,16,25,13],["20260112",9,5,11,21,6,2],["20260114",43,5,10,3,16,4],["20260116",42,31,6,10,40,37],["20260119",3,15,41,10,43,17],["20260121",28,12,2,15,23,13],["20260123",16,1,31,27,4,43],["20260126",25,22,24,42,4,33],["20260128",27,35,9,8,4,3],["20260130",4,3,8,42,40,33],["20260202",25,6,21,1,28,10],["20260204",3,12,31,43,22,11],["20260206",38,35,2,44,22,39],["20260209",4,14,30,20,18,13],["20260211",17,15,32,45,40,12],["20260213",45,8,43,3,6,32],["20260216",21,17,10,6,3,34],["20260218",35,5,45,4,38,23],["20260220",2,31,14,20,28,17],["20260223",39,40,30,4,17,22],["20260225",40,3,25,15,22,2],["20260227",39,30,26,29,43,15],["20260302",12,25,45,40,33,27],["20260304",8,28,18,6,35,42],["20260306",33,37,2,27,4,31],["20260309",23,24,3,38,4,21],["20260311",19,36,10,23,31,20],["20260313",32,5,14,42,41,37],["20260316",45,34,6,14,24,8],["20260318",10,34,1,12,45,41],["20260320",31,28,19,25,4,3],["20260323",24,43,28,8,4,27],["20260325",17,24,15,29,10,5],["20260327",19,38,36,31,27,2],["20260330",3,27,24,7,43,13],["20260401",20,11,17,16,3,37],["20260406",13,33,37,10,44,19],["20260408",22,25,37,15,5,28],["20260410",16,19,9,7,5,44],["20260413",39,19,26,17,2,44],["20260415",27,21,26,37,39,43],["20260417",41,12,32,8,30,24],["20260420",34,12,29,8,27,17],["20260422",10,37,11,43,18,15],["20260424",41,15,38,11,33,43],["20260427",6,4,5,27,34,11],["20260429",27,35,23,22,43,33],["20260501",19,8,23,41,4,11],["20260504",34,28,21,41,8,5],["20260506",1,3,24,18,11,10],["20260508",4,32,23,12,22,9],["20260511",19,21,39,41,38,44],["20260513",31,33,45,29,16,23],["20260515",12,27,42,33,15,1],["20260518",39,24,7,4,37,23],["20260520",16,45,11,32,23,37],["20260522",27,9,42,37,34,3],["20260525",21,13,43,28,5,17],["20260527",23,8,9,36,43,18],["20260529",27,45,38,35,25,10],["20260601",28,38,41,35,40,5],["20260603",23,45,6,18,4,2],["20260605",1,38,18,42,4,44],["20260608",20,27,43,15,4,14],["20260610",14,45,44,42,28,20],["20260612",44,13,22,14,4,33],["20260615",44,14,10,21,35,18],["20260617",34,35,9,10,19,32],["20260619",27,15,9,13,12,8],["20260622",28,3,24,31,18,16],["20260624",41,29,27,21,33,19],["20260626",9,41,22,45,5,10],["20260629",33,13,6,21,18,44],["20260701",4,2,36,19,24,17],["20260703",43,2,13,5,36,1],["20260706",3,36,6,32,16,45],["20260708",13,5,30,25,22,11],["20260710",43,31,1,44,25,40],["20260713",43,32,26,22,16,33],["20260715",4,24,45,9,44,21],["20260717",17,42,10,15,6,14],["20260720",11,38,8,5,19,42]],"Lotto 6/42":[["20250731",24,40,3,9,36,7],["20250802",23,31,21,29,6,37],["20250805",3,31,6,28,4,23],["20250807",36,41,33,5,25,1],["20250809",9,13,36,18,27,34],["20250812",13,30,11,36,27,42],["20250814",16,20,30,38,24,32],["20250816",13,8,29,3,41,36],["20250819",24,28,26,5,35,20],["20250821",25,27,8,39,35,40],["20250823",28,1,39,40,26,16],["20250826",1,36,17,35,42,19],["20250828",2,3,10,15,26,33],["20250830",8,19,27,13,11,21],["20250902",40,14,16,29,35,18],["20250904",24,38,18,30,9,27],["20250906",8,39,7,38,2,9],["20250909",40,34,14,1,13,30],["20250911",6,39,8,31,19,16],["20250913",6,7,27,17,23,33],["20250916",20,18,6,42,10,21],["20250918",18,42,21,2,32,24],["20250920",31,22,6,28,41,36],["20250923",24,13,12,22,36,33],["20250925",39,14,26,21,4,35],["20250927",21,29,12,11,24,5],["20250930",2,41,23,38,30,40],["20251002",17,36,12,15,25,39],["20251004",41,6,40,4,36,1],["20251007",15,22,39,42,35,2],["20251009",23,32,41,27,14,34],["20251011",1,4,30,9,6,37],["20251014",35,23,2,3,1,38],["20251016",39,24,11,7,12,21],["20251018",12,25,26,6,14,38],["20251021",15,11,33,30,7,21],["20251023",12,23,24,29,20,26],["20251025",8,32,20,36,5,12],["20251028",18,36,41,28,35,25],["20251030",3,28,8,7,41,23],["20251101",25,31,18,13,29,15],["20251104",10,1,32,4,18,9],["20251106",4,8,28,36,21,35],["20251108",1,5,34,18,12,25],["20251111",34,10,2,16,26,29],["20251113",18,28,8,30,41,6],["20251115",6,11,3,9,18,29],["20251118",18,37,26,40,21,14],["20251120",27,16,38,30,39,10],["20251122",10,30,12,15,33,20],["20251125",22,30,27,3,34,21],["20251127",42,26,4,30,21,22],["20251129",32,14,29,26,38,27],["20251202",30,37,23,34,33,32],["20251204",31,41,3,11,12,29],["20251206",37,33,36,38,14,39],["20251209",36,42,7,16,1,13],["20251211",36,26,31,3,28,21],["20251213",18,3,10,33,17,22],["20251216",15,19,24,41,42,5],["20251218",3,39,17,6,10,26],["20251220",3,22,21,33,4,17],["20251223",20,2,29,31,19,12],["20251225",18,28,38,42,12,11],["20251227",27,20,4,35,19,42],["20251230",6,32,29,24,37,4],["20260101",34,35,38,1,18,41],["20260103",41,18,32,23,10,39],["20260106",11,34,9,38,12,10],["20260108",29,32,13,17,11,9],["20260110",20,8,10,1,4,24],["20260113",20,3,29,15,39,19],["20260115",22,11,6,4,20,3],["20260117",4,3,23,11,18,35],["20260120",5,2,3,14,12,6],["20260122",18,24,27,39,40,21],["20260124",21,6,41,34,17,28],["20260127",23,34,17,35,1,27],["20260129",16,28,8,23,42,20],["20260131",23,27,16,20,28,21],["20260203",33,14,10,15,24,12],["20260205",10,36,30,16,29,39],["20260207",42,10,5,13,20,19],["20260210",17,3,36,42,1,34],["20260212",40,23,20,28,36,7],["20260214",22,8,9,12,30,32],["20260217",12,22,36,3,41,37],["20260219",38,22,41,26,13,21],["20260221",33,38,15,20,41,37],["20260224",24,12,4,35,41,15],["20260226",9,2,11,41,20,27],["20260228",30,41,20,21,34,39],["20260303",20,27,42,16,37,41],["20260305",33,32,18,1,10,4],["20260307",40,33,31,16,12,14],["20260310",3,29,12,33,10,16],["20260312",35,2,40,36,13,16],["20260314",26,13,35,11,18,32],["20260317",17,36,5,7,8,38],["20260319",25,29,17,41,23,13],["20260321",18,12,37,2,30,24],["20260324",13,41,27,29,42,8],["20260326",29,15,3,18,23,30],["20260328",11,23,9,5,1,3],["20260331",16,22,3,30,36,4],["20260407",6,37,23,2,39,31],["20260409",41,38,3,5,11,6],["20260411",20,17,39,35,10,34],["20260414",15,9,17,12,10,7],["20260416",42,41,17,27,6,7],["20260418",21,35,29,5,36,37],["20260421",22,4,33,11,9,15],["20260423",9,23,41,37,24,10],["20260425",26,32,19,1,22,17],["20260428",15,9,12,16,37,35],["20260430",7,24,41,42,29,40],["20260502",22,34,42,19,3,25],["20260505",31,28,19,3,2,4],["20260507",28,20,36,29,11,27],["20260509",27,6,42,13,12,4],["20260512",41,38,12,14,37,25],["20260514",23,40,20,6,34,33],["20260516",7,28,26,32,25,12],["20260519",15,6,31,16,22,25],["20260521",33,8,5,17,18,41],["20260523",12,18,3,17,5,8],["20260526",15,8,34,13,25,38],["20260528",39,38,34,21,10,3],["20260530",3,21,2,14,33,1],["20260602",18,16,37,13,35,23],["20260604",2,39,30,10,14,29],["20260606",33,38,34,28,36,7],["20260609",40,3,36,41,28,18],["20260611",12,22,24,38,7,13],["20260613",17,42,13,36,1,31],["20260616",35,38,39,32,37,16],["20260618",7,36,31,3,35,42],["20260620",24,39,23,5,38,12],["20260623",30,20,11,7,36,1],["20260625",26,35,12,8,25,23],["20260627",24,31,3,36,35,23],["20260630",1,10,24,27,8,26],["20260702",29,9,31,33,19,24],["20260704",6,5,25,12,23,8],["20260707",20,16,12,35,5,6],["20260709",38,29,27,28,42,2],["20260711",40,21,23,33,41,10],["20260714",21,27,38,6,18,35],["20260716",2,13,25,6,30,42],["20260718",27,32,39,26,12,7]]};
 var HIST={};
-MAJOR.forEach(function(g){HIST[g]=(HIST_RAW[g]||[]).map(function(r){var s=String(r[0]);
- return {date:s.slice(0,4)+"-"+s.slice(4,6)+"-"+s.slice(6,8),game:g,nums:r.slice(1),jackpot:null,winners:null,web:false};});});
+MAJORS.forEach(function(g){HIST[g]=(HIST_RAW[g]||[]).map(function(r){var s=String(r[0]);return {date:s.slice(0,4)+"-"+s.slice(4,6)+"-"+s.slice(6,8),game:g,nums:r.slice(1),jackpot:null,winners:null};});});
 
-var KEY="pcso-lotto.fetched.v1",TKEY="pcso-lotto.tickets.v1";
-var fetched=[],saved=[],tickets=[];
+var RKEY="pcso-lotto.results.v1",TKEY="pcso-lotto.tickets.v1",FKEY="pcso-lotto.favs.v1";
+var draws=[],tickets=[],favs={};
 function validDraw(d){
- if(!d||typeof d!=="object")return false;
- var g=GAMES[d.game];if(!g)return false;
- if(!/^\d{4}-\d{2}-\d{2}$/.test(String(d.date)))return false;
- if(!Array.isArray(d.nums)||d.nums.length!==g.n)return false;
- for(var i=0;i<d.nums.length;i++){var v=d.nums[i];
-  if(typeof v!=="number"||v%1!==0)return false;
-  if(g.digit?(v<0||v>9):(v<1||v>g.max))return false;}
- if(g.major&&new Set(d.nums).size!==g.n)return false;
- return true;
+ if(!d||typeof d!=="object"||!/^\d{4}-\d{2}-\d{2}$/.test(String(d.date))||!Array.isArray(d.nums))return false;
+ var ints=d.nums.every(function(v){return typeof v==="number"&&v%1===0;});if(!ints)return false;
+ if(MAJOR[d.game])return d.nums.length===6&&new Set(d.nums).size===6&&d.nums.every(function(v){return v>=1&&v<=MAJOR[d.game].max;});
+ if(DIGIT[d.game])return d.nums.length===DIGIT[d.game]&&d.nums.every(function(v){return v>=0&&v<=9;});
+ if(PAIR.indexOf(d.game)>=0)return d.nums.length===2&&d.nums.every(function(v){return v>=1&&v<=31;});
+ return false;
 }
 function validTicket(t){
- if(!t||typeof t!=="object"||typeof t.id!=="string"||!/^[A-Za-z0-9_-]{4,40}$/.test(t.id))return false;
- var g=GAMES[t.game];if(!g||!g.major)return false;
- if(!Array.isArray(t.nums)||t.nums.length!==6||new Set(t.nums).size!==6)return false;
- return t.nums.every(function(v){return typeof v==="number"&&v%1===0&&v>=1&&v<=g.max;});
+ if(!t||typeof t!=="object"||typeof t.id!=="string"||!/^[A-Za-z0-9_-]{4,40}$/.test(t.id)||!MAJOR[t.game])return false;
+ return Array.isArray(t.nums)&&t.nums.length===6&&new Set(t.nums).size===6&&t.nums.every(function(v){return typeof v==="number"&&v%1===0&&v>=1&&v<=MAJOR[t.game].max;});
 }
-function cleanTicket(t,synced){return {id:t.id,game:t.game,nums:t.nums.slice().sort(function(a,b){return a-b;}),label:typeof t.label==="string"?t.label.slice(0,30):"",createdAt:typeof t.createdAt==="number"?t.createdAt:0,synced:!!synced};}
-try{var raw=localStorage.getItem(KEY);if(raw)fetched=JSON.parse(raw).filter(validDraw);}catch(e){fetched=[];}
-try{var rawT=localStorage.getItem(TKEY);if(rawT)tickets=JSON.parse(rawT).filter(validTicket).map(function(t){return cleanTicket(t,t.synced);});}catch(e){tickets=[];}
-function saveLocalTickets(){try{localStorage.setItem(TKEY,JSON.stringify(tickets));}catch(e){}}
+function cleanTicket(t){return {id:t.id,game:t.game,nums:t.nums.slice().sort(function(a,b){return a-b;}),label:typeof t.label==="string"?t.label.slice(0,30):"",createdAt:typeof t.createdAt==="number"?t.createdAt:0};}
+try{var rawT=localStorage.getItem(TKEY);if(rawT)tickets=JSON.parse(rawT).filter(validTicket).map(cleanTicket);}catch(e){tickets=[];}
+try{var rawF=JSON.parse(localStorage.getItem(FKEY));if(rawF&&typeof rawF==="object")favs=rawF;}catch(e){favs={};}
+function saveTickets(){try{localStorage.setItem(TKEY,JSON.stringify(tickets));}catch(e){}}
+function saveFavs(){try{localStorage.setItem(FKEY,JSON.stringify(favs));}catch(e){}}
 
-function recent(){ // draws with full detail: embedded, web lookups, nightly updates
- var map={};
- fetched.forEach(function(d){map[d.date+"|"+d.game]=d;});
- BASE.forEach(function(d){map[d.date+"|"+d.game]=d;});
- saved.forEach(function(d){map[d.date+"|"+d.game]=d;});
- return Object.keys(map).map(function(k){return map[k];});
-}
-function gameDraws(game,rec){ // every known draw of one jackpot game, newest first
- var map={};
- (HIST[game]||[]).forEach(function(d){map[d.date]=d;});
- rec.forEach(function(d){if(d.game===game)map[d.date]=d;});
- return Object.keys(map).sort().reverse().map(function(k){return map[k];});
-}
-function counts(game,draws){var c=[];for(var i=0;i<=GAMES[game].max;i++)c.push(0);
- draws.forEach(function(d){d.nums.forEach(function(v){c[v]++;});});return c;}
-function hotTop(game,draws,k){var c=counts(game,draws),list=[];for(var v=1;v<c.length;v++)list.push({v:v,c:c[v]});
- list.sort(function(a,b){return b.c-a.c||a.v-b.v;});return list.slice(0,k);}
-function hits(ticket,draw){return ticket.nums.filter(function(v){return draw.nums.indexOf(v)>=0;});}
-
-function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+/* ---------- helpers ---------- */
 function $(id){return document.getElementById(id);}
-function fmtDate(s,mode){var p=s.split("-");var d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));
- var o=mode==="long"?{weekday:"long",month:"long",day:"numeric",year:"numeric"}:mode==="year"?{month:"short",day:"numeric",year:"numeric"}:{weekday:"short",month:"short",day:"numeric"};
- o.timeZone="UTC";return d.toLocaleDateString("en-PH",o);}
-function peso(n){return typeof n==="number"&&isFinite(n)?"₱"+n.toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2}):"Not listed";}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function pad(v){return v<10?"0"+v:String(v);}
-function ball(v,digit,extra){return el("span","ball"+(digit?" digit":"")+(extra?" "+extra:""),digit?String(v):pad(v));}
-function ballsOf(d,size,mineSet){var g=GAMES[d.game],w=el("div","balls");
- w.setAttribute("role","img");w.setAttribute("aria-label","Winning numbers "+d.nums.join(", "));
- d.nums.forEach(function(v){w.appendChild(ball(v,g.digit,(size||"")+(mineSet&&mineSet.has(v)?" hit":"")));});return w;}
-function winnersText(d){if(d.winners==null)return null;return d.winners===0?"No jackpot winner":d.winners+(d.winners===1?" winner":" winners");}
-function gameName(name,tag){var s=el(tag||"span","gname");var dot=el("i","dot");dot.style.setProperty("--g",GAMES[name].color);s.appendChild(dot);s.appendChild(document.createTextNode(name));return s;}
-function bestMine(name,d){var best=null;tickets.forEach(function(t){if(t.game!==name)return;var h=hits(t,d);if(!best||h.length>best.length)best=h;});return best;}
+function utc(s){var p=s.split("-");return new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));}
+function iso(d){return d.toISOString().slice(0,10);}
+function addDays(s,n){var d=utc(s);d.setUTCDate(d.getUTCDate()+n);return iso(d);}
+function weekday(s){return utc(s).getUTCDay();}
+function fmt(s,o){o.timeZone="UTC";return utc(s).toLocaleDateString("en-PH",o);}
+function dShort(s){return fmt(s,{month:"short",day:"numeric",year:"numeric"});}
+function dHead(s){return fmt(s,{weekday:"short",month:"short",day:"numeric",year:"numeric"});}
+function dName(s){return fmt(s,{weekday:"long"});}
+function today(){try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Manila"}).format(new Date());}catch(e){return iso(new Date());}}
+function peso(n){return typeof n==="number"&&isFinite(n)?"\u20B1"+n.toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2}):"\u2014";}
+function ball(v,cls){return el("span","ball"+(cls?" "+cls:""),pad(v));}
+function ballRow(nums,clsOf,label){var w=el("div","balls");w.setAttribute("role","img");w.setAttribute("aria-label",(label||"Numbers")+" "+nums.join(", "));nums.forEach(function(v){w.appendChild(ball(v,clsOf(v)));});return w;}
+function option(sel,value,text){var o=el("option",null,text);o.value=value;sel.appendChild(o);}
+function datesAll(){return Array.from(new Set(draws.map(function(d){return d.date;}))).sort().reverse();}
+function on(date,game){for(var i=0;i<draws.length;i++)if(draws[i].date===date&&draws[i].game===game)return draws[i];return null;}
+function gameDraws(game){var map={};(HIST[game]||[]).forEach(function(d){map[d.date]=d;});draws.forEach(function(d){if(d.game===game)map[d.date]=d;});return Object.keys(map).sort().reverse().map(function(k){return map[k];});}
+function counts(game,list){var c=[];for(var i=0;i<=MAJOR[game].max;i++)c.push(0);list.forEach(function(d){d.nums.forEach(function(v){c[v]++;});});return c;}
+function hotTop(game,list,k){var c=counts(game,list),out=[];for(var v=1;v<c.length;v++)out.push({v:v,c:c[v]});out.sort(function(a,b){return b.c-a.c||a.v-b.v;});return out.slice(0,k);}
+function hits(t,d){return t.nums.filter(function(v){return d.nums.indexOf(v)>=0;});}
+function winnersText(d){return d.winners==null?"":d.winners+(d.winners===1?" jackpot winner":" jackpot winners");}
+function listWords(a){a=a.map(pad);return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
 
 /* ---------- Results ---------- */
-function drawCard(d,hero){
- var c=el("article",hero?"hero":"card");
- var mine=bestMine(d.game,d),mineSet=mine?new Set(mine):null;
- if(hero){
-  c.appendChild(el("p","k","Biggest jackpot right now"));
-  c.appendChild(el("div","amt",peso(d.jackpot)));
-  var gh=gameName(d.game);c.appendChild(gh);
-  c.appendChild(ballsOf(d,"",mineSet));
-  var wt=winnersText(d);
-  c.appendChild(el("p","sub",fmtDate(d.date,"long")+(wt?" · "+wt:"")));
- }else{
-  var h=el("div","card-head");h.appendChild(gameName(d.game));h.appendChild(el("span","date",fmtDate(d.date,"long")));c.appendChild(h);
-  c.appendChild(ballsOf(d,"",mineSet));
-  var m=el("div","meta");var j=el("span",null,"Jackpot ");j.appendChild(el("b",null,peso(d.jackpot)));m.appendChild(j);
-  var wt2=winnersText(d);if(wt2)m.appendChild(el("span",d.winners>0?"won":null,wt2));c.appendChild(m);
- }
- if(mine){var a=el("a","mine","Your numbers: "+mine.length+" of 6 matched");a.href="#my-numbers";c.appendChild(a);}
- if(d.web)c.appendChild(el("span","tag","From web lookup, verify with PCSO"));
- return c;
-}
-var picked=null;
-function renderResults(rec){
- var latest=[];
- MAJOR.forEach(function(name){var ds=rec.filter(function(d){return d.game===name;}).sort(function(a,b){return a.date<b.date?1:-1;});if(ds.length)latest.push(ds[0]);});
- var hero=null;latest.forEach(function(d){if(typeof d.jackpot==="number"&&(!hero||d.jackpot>hero.jackpot))hero=d;});
- var hb=$("hero"),lb=$("latest");hb.textContent="";lb.textContent="";
- if(hero)hb.appendChild(drawCard(hero,true));
- latest.forEach(function(d){if(d!==hero)lb.appendChild(drawCard(d,false));});
- var dates=Array.from(new Set(rec.map(function(d){return d.date;}))).sort().reverse().slice(0,21);
- if(!picked||dates.indexOf(picked)<0)picked=dates[0];
- var box=$("dates");box.textContent="";
- dates.forEach(function(dt){var b=el("button","chip",fmtDate(dt));b.type="button";b.setAttribute("aria-pressed",dt===picked?"true":"false");
-  b.addEventListener("click",function(){picked=dt;renderResults(recent());});box.appendChild(b);});
- var day=$("day");day.textContent="";
- rec.filter(function(d){return d.date===picked;}).sort(function(a,b){return ORDER.indexOf(a.game)-ORDER.indexOf(b.game);}).forEach(function(d){
-  var r=el("div","row");r.appendChild(gameName(d.game));r.appendChild(ballsOf(d,"sm"));
-  var bits=["Prize "+peso(d.jackpot)];var wt=winnersText(d);if(wt)bits.push(wt);if(d.web)bits.push("from web lookup");
-  r.appendChild(el("span","sub",bits.join(" · ")));day.appendChild(r);});
- $("asof").textContent="Newest draw "+fmtDate(dates[0]);
-}
-
-/* ---------- My numbers ---------- */
-var pickGame=MAJOR[0],pickSel=[],hotGame=MAJOR[0],confirmId=null,cloud=false,syncFailed=false;
-function gameChips(boxId,current,onPick){
- var box=$(boxId);box.textContent="";
- MAJOR.forEach(function(name){var b=el("button","chip",name.replace(" Lotto","")==="Lotto 6/42"?"Lotto 6/42":name.replace(" Lotto",""));b.type="button";
-  b.setAttribute("aria-pressed",name===current?"true":"false");b.addEventListener("click",function(){onPick(name);});box.appendChild(b);});
-}
-function renderPicker(){
- gameChips("pick-games",pickGame,function(name){if(name===pickGame)return;pickGame=name;pickSel=[];renderPicker();});
- var draws=gameDraws(pickGame,recent());
- var hot=new Set(hotTop(pickGame,draws,10).map(function(x){return x.v;}));
- $("legend-text").textContent="One of the 10 most drawn numbers in "+pickGame;
- var grid=$("grid");grid.textContent="";
- for(var v=1;v<=GAMES[pickGame].max;v++){(function(v){
-  var b=el("button","num"+(hot.has(v)?" hot":""),pad(v));b.type="button";
-  var on=pickSel.indexOf(v)>=0;b.setAttribute("aria-pressed",on?"true":"false");
-  b.setAttribute("aria-label",v+(hot.has(v)?", hot number":""));
-  b.addEventListener("click",function(){var i=pickSel.indexOf(v);
-   if(i>=0)pickSel.splice(i,1);else if(pickSel.length<6)pickSel.push(v);else{$("save-status").textContent="6 numbers picked. Tap one to remove it.";return;}
-   $("save-status").textContent="";
-   b.setAttribute("aria-pressed",pickSel.indexOf(v)>=0?"true":"false");renderPicked();});
-  grid.appendChild(b);})(v);}
- renderPicked();
-}
-function renderPicked(){
- var box=$("picked");box.textContent="";
- var s=pickSel.slice().sort(function(a,b){return a-b;});
- s.forEach(function(v){box.appendChild(ball(v,false,"sm"));});
- box.appendChild(el("em",null,s.length===6?"Ready to save":"Pick "+(6-s.length)+" more"));
- $("save").disabled=s.length!==6;
-}
-function storageNote(){return "Saved on this device only.";}
-function renderTickets(rec){
- var box=$("tickets");box.textContent="";
- if(!tickets.length){box.appendChild(el("p","empty","No saved combinations yet. Pick 6 numbers above and they are compared with every draw of that game."));return;}
- tickets.slice().sort(function(a,b){return b.createdAt-a.createdAt;}).forEach(function(t){
-  var draws=gameDraws(t.game,rec),last=draws[0];
-  var c=el("article","card ticket");
-  var h=el("div","card-head");h.appendChild(gameName(t.game));if(t.label)h.appendChild(el("span","tname",t.label));c.appendChild(h);
-  var lastHits=last?new Set(hits(t,last)):new Set();
-  var w=el("div","balls");w.setAttribute("role","img");w.setAttribute("aria-label","Your numbers "+t.nums.join(", "));
-  t.nums.forEach(function(v){w.appendChild(ball(v,false,lastHits.has(v)?"hit":"off"));});c.appendChild(w);
-  if(last){
-   var n=lastHits.size,p=el("p","verdict");p.appendChild(el("b",null,n+" of 6"));
-   p.appendChild(document.createTextNode(" matched the latest draw, "+fmtDate(last.date,"year")+"."+(n===6?" That is the jackpot combination. Check a real ticket for that draw with PCSO.":n>=3?" A ticket with these numbers for that draw wins a prize.":"")));
-   c.appendChild(p);if(n===6)c.classList.add("jackpot");
-   var best=0,bestDraw=null;draws.forEach(function(d){var k=hits(t,d).length;if(k>best){best=k;bestDraw=d;}});
-   c.appendChild(el("p","best",bestDraw?"Best match in "+draws.length+" draws on this page: "+best+" of 6 on "+fmtDate(bestDraw.date,"year")+".":"No number matched in "+draws.length+" draws on this page."));
+var resDate=null,resTime="9PM";
+function bestMine(d){var best=null;tickets.forEach(function(t){if(t.game!==d.game)return;var h=hits(t,d);if(!best||h.length>best.h.length)best={h:h,t:t};});return best;}
+function mineChip(d){var m=bestMine(d);if(!m)return null;var a=el("a","mine","Your numbers: "+m.h.length+" of 6 matched");a.href="#checker";
+ a.addEventListener("click",function(){chk.game=d.game;chk.date=d.date;chk.ticket=m.t.id;chk.mode="view";});return a;}
+function renderResults(){
+ var dates=datesAll(),sel=$("res-date");
+ if(!resDate||dates.indexOf(resDate)<0)resDate=dates[0]||null;
+ sel.textContent="";dates.slice(0,90).forEach(function(d){option(sel,d,dShort(d));});if(resDate)sel.value=resDate;
+ var hero=$("res-hero"),cards=$("res-cards"),dig=$("res-digits");hero.textContent="";cards.textContent="";dig.textContent="";
+ if(!resDate){hero.appendChild(el("p","small","No results loaded yet. Check your connection, then tap Refresh."));return;}
+ var majors=MAJORS.map(function(g){return on(resDate,g);}).filter(Boolean).sort(function(a,b){return (b.jackpot||0)-(a.jackpot||0);});
+ majors.forEach(function(d,i){
+  if(i===0){
+   var h=el("article","hero"),head=el("div","hero-head"),left=el("div");left.appendChild(el("h2",null,d.game));left.appendChild(el("p","when",dName(d.date)+" \u00B7 9:00 PM"));head.appendChild(left);
+   var tr=el("span");tr.setAttribute("aria-hidden","true");tr.innerHTML='<svg width="58" height="54" viewBox="0 0 64 60"><path d="M20 8h24v10c0 8-5 14-12 14S20 26 20 18z" fill="#ffcf33"/><path d="M20 11h-7c0 8 3 12 9 12M44 11h7c0 8-3 12-9 12" fill="none" stroke="#ffcf33" stroke-width="4" stroke-linecap="round"/><rect x="29" y="31" width="6" height="9" fill="#f0ac00"/><rect x="21" y="40" width="22" height="6" rx="2" fill="#ffcf33"/><path d="M32 12.5l2 4.2 4.6.6-3.4 3.2.9 4.6-4.1-2.3-4.1 2.3.9-4.6-3.4-3.2 4.6-.6z" fill="#fff3bf"/><path d="M8 6l1.4 3L12 10l-2.6 1L8 14l-1.4-3L4 10l2.6-1zM56 30l1.2 2.6L60 34l-2.8 1.4L56 38l-1.2-2.6L52 34l2.8-1.4z" fill="#fff"/></svg>';head.appendChild(tr);
+   h.appendChild(head);h.appendChild(ballRow(d.nums,function(){return "gold";},"Winning numbers"));
+   var f=el("div","hero-foot"),a=el("div"),b=el("div");a.appendChild(el("span",null,"Jackpot prize"));a.appendChild(el("b",null,peso(d.jackpot)));b.appendChild(el("span",null,"Jackpot winners"));b.appendChild(el("b",null,d.winners==null?"\u2014":String(d.winners)));f.appendChild(a);f.appendChild(b);h.appendChild(f);
+   var mc=mineChip(d);if(mc)h.appendChild(mc);hero.appendChild(h);
+  }else{
+   var c=el("article","card"),hd=el("div","gc-head");hd.appendChild(el("h3",null,d.game));hd.appendChild(el("span",null,"9:00 PM"));c.appendChild(hd);
+   c.appendChild(ballRow(d.nums,function(){return "";},"Winning numbers"));
+   var ft=el("div","gc-foot");ft.appendChild(el("b",null,peso(d.jackpot)));ft.appendChild(el("span",null,winnersText(d)));c.appendChild(ft);
+   var mc2=mineChip(d);if(mc2)c.appendChild(mc2);cards.appendChild(c);
   }
-  var bar=el("div","bar");
-  if(confirmId===t.id){
-   var y=el("button","btn","Remove");y.type="button";y.addEventListener("click",function(){removeTicket(t.id);});
-   var nbtn=el("button","btn ghost","Keep");nbtn.type="button";nbtn.addEventListener("click",function(){confirmId=null;renderTickets(recent());});
-   bar.appendChild(y);bar.appendChild(nbtn);
-  }else{var r=el("button","link","Remove");r.type="button";r.setAttribute("aria-label","Remove "+t.game+" "+t.nums.join(" "));
-   r.addEventListener("click",function(){confirmId=t.id;renderTickets(recent());});bar.appendChild(r);}
-  c.appendChild(bar);box.appendChild(c);
  });
+ if(!majors.length)hero.appendChild(el("p","small","No jackpot draw is listed for this date."));
+ var ts=$("res-time"),avail=TIMES.filter(function(t){return on(resDate,"3D Lotto "+t)||on(resDate,"2D Lotto "+t);});
+ if(avail.indexOf(resTime)<0)resTime=avail[avail.length-1]||"9PM";
+ ts.textContent="";(avail.length?avail:["9PM"]).forEach(function(t){option(ts,t,TIME_LABEL[t]);});ts.value=resTime;
+ var rows=[];
+ if(resTime==="9PM")["6D Lotto","4D Lotto"].forEach(function(g){var d=on(resDate,g);if(d)rows.push([g,d,"c6"]);});
+ var d3=on(resDate,"3D Lotto "+resTime);if(d3)rows.push(["3D Lotto",d3,"c3"]);
+ var d2=on(resDate,"2D Lotto "+resTime);if(d2)rows.push(["2D Lotto",d2,"c2"]);
+ rows.forEach(function(r){var row=el("div","drow");row.appendChild(el("b",null,r[0]));var box=el("div");box.setAttribute("role","img");box.setAttribute("aria-label",r[0]+" "+r[1].nums.join(", "));
+  r[1].nums.forEach(function(v){box.appendChild(el("span","chipn "+r[2],r[2]==="c2"?pad(v):String(v)));});row.appendChild(box);dig.appendChild(row);});
+ if(!rows.length)dig.appendChild(el("p","small","No digit game results are listed for this date."));
+}
+$("res-date").addEventListener("change",function(){resDate=this.value;renderResults();});
+$("res-time").addEventListener("change",function(){resTime=this.value;renderResults();});
+
+/* ---------- Checker ---------- */
+var chk={game:MAJORS[0],date:null,ticket:null,mode:"view",pick:[]};
+function ticketsOf(g){return tickets.filter(function(t){return t.game===g;}).sort(function(a,b){return a.createdAt-b.createdAt;});}
+function renderChecker(){
+ var gs=$("chk-game"),ds=$("chk-date");
+ gs.textContent="";MAJORS.forEach(function(g){option(gs,g,g);});gs.value=chk.game;
+ var list=gameDraws(chk.game),mine=ticketsOf(chk.game);
+ if(!chk.date||!list.some(function(d){return d.date===chk.date;}))chk.date=list.length?list[0].date:null;
+ ds.textContent="";list.slice(0,120).forEach(function(d){option(ds,d.date,dShort(d.date));});if(chk.date)ds.value=chk.date;
+ var cur=mine.filter(function(t){return t.id===chk.ticket;})[0]||mine[0]||null;chk.ticket=cur?cur.id:null;
+ if(!cur&&chk.mode==="view"){chk.mode="new";chk.pick=[];}
+ var tk=$("chk-tickets");tk.textContent="";tk.hidden=mine.length<2;
+ mine.forEach(function(t,i){var b=el("button","tk",t.label||"Ticket "+(i+1));b.type="button";b.setAttribute("aria-pressed",t.id===chk.ticket?"true":"false");
+  b.addEventListener("click",function(){chk.ticket=t.id;chk.mode="view";renderChecker();});tk.appendChild(b);});
+ var draw=chk.date?list.filter(function(d){return d.date===chk.date;})[0]:null;
+ var card=$("chk-card");card.textContent="";
+ var top=el("div","chk-top"),th=el("div");th.appendChild(el("h2",null,"Winning numbers"));th.appendChild(el("span",null,"9:00 PM"));top.appendChild(th);
+ var hit=cur&&draw?hits(cur,draw):[];
+ if(draw)top.appendChild(ballRow(draw.nums,function(v){return hit.indexOf(v)>=0?"gold":"white";},"Winning numbers"));else top.appendChild(el("span",null,"No draw loaded for this game yet."));
+ card.appendChild(top);
+ if(cur){
+  var body=el("div","chk-body"),bh=el("div","gc-head");bh.appendChild(el("h3",null,"Your numbers"));
+  var ed=el("button","link","Edit");ed.type="button";ed.addEventListener("click",function(){chk.mode="edit";chk.pick=cur.nums.slice();renderChecker();$("chk-edit").scrollIntoView({block:"nearest"});});bh.appendChild(ed);body.appendChild(bh);
+  body.appendChild(ballRow(cur.nums,function(v){return hit.indexOf(v)>=0?"gold":"gray";},"Your numbers"));
+  if(draw){
+   body.appendChild(el("div","cut"));
+   var res=el("div","res"),ring=el("div","ring"),C=2*Math.PI*31;
+   ring.innerHTML='<svg viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="31" fill="none" stroke="var(--soft)" stroke-width="6"/><circle cx="37" cy="37" r="31" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(C*hit.length/6).toFixed(1)+' '+C.toFixed(1)+'"/></svg>';
+   ring.appendChild(el("span",null,hit.length+"/6"));res.appendChild(ring);
+   var tx=el("div");tx.appendChild(el("h3",null,hit.length===0?"No numbers matched":hit.length===1?"1 number matched":hit.length+" numbers matched"));
+   tx.appendChild(el("p",null,hit.length===6?"The jackpot combination.":hit.length?listWords(hit.slice().sort(function(a,b){return a-b;})):"Draw of "+dShort(draw.date)));res.appendChild(tx);body.appendChild(res);
+   if(hit.length>=3)body.appendChild(el("p","small","A ticket with these numbers for this draw wins a prize."));
+   var best=0,bd=null;list.forEach(function(d){var k=hits(cur,d).length;if(k>best){best=k;bd=d;}});
+   if(bd)body.appendChild(el("p","small","Best match in "+list.length+" draws: "+best+" of 6 on "+dShort(bd.date)+"."));
+  }
+  card.appendChild(body);
+ }
+ var edit=$("chk-edit");edit.textContent="";edit.hidden=chk.mode==="view";
+ if(chk.mode!=="view"){
+  var max=MAJOR[chk.game].max,hot=new Set(hotTop(chk.game,list,10).map(function(x){return x.v;}));
+  edit.appendChild(el("h3",null,chk.mode==="edit"?"Edit your numbers":"Pick your 6 numbers"));
+  var grid=el("div","grid");grid.setAttribute("role","group");grid.setAttribute("aria-label","Numbers 1 to "+max);
+  var status=el("p","small",""),save=el("button","btn","Save numbers");save.type="button";
+  var picked=el("div","balls tight");
+  function paint(){picked.textContent="";chk.pick.slice().sort(function(a,b){return a-b;}).forEach(function(v){picked.appendChild(ball(v,"gold sm"));});
+   status.textContent=chk.pick.length===6?"Ready to save.":"Pick "+(6-chk.pick.length)+" more.";save.disabled=chk.pick.length!==6;}
+  for(var v=1;v<=max;v++){(function(v){var b=el("button","num"+(hot.has(v)?" hot":""),pad(v));b.type="button";b.setAttribute("aria-pressed",chk.pick.indexOf(v)>=0?"true":"false");b.setAttribute("aria-label",v+(hot.has(v)?", hot number":""));
+   b.addEventListener("click",function(){var i=chk.pick.indexOf(v);if(i>=0)chk.pick.splice(i,1);else if(chk.pick.length<6)chk.pick.push(v);else{status.textContent="6 numbers picked. Tap one to remove it.";return;}
+    b.setAttribute("aria-pressed",chk.pick.indexOf(v)>=0?"true":"false");paint();});grid.appendChild(b);})(v);}
+  edit.appendChild(grid);
+  var lg=el("p","legend");lg.appendChild(el("i"));lg.appendChild(el("span",null,"One of the 10 most drawn numbers in "+chk.game));edit.appendChild(lg);
+  edit.appendChild(picked);
+  var field=el("label","field","Name for these numbers (optional)"),inp=el("input");inp.type="text";inp.id="chk-label";inp.maxLength=30;inp.autocomplete="off";inp.placeholder="Birthday numbers";inp.value=chk.mode==="edit"&&cur?cur.label:"";field.htmlFor="chk-label";field.appendChild(inp);edit.appendChild(field);
+  edit.appendChild(status);
+  var row=el("div","row");
+  save.addEventListener("click",function(){if(chk.pick.length!==6)return;var nums=chk.pick.slice().sort(function(a,b){return a-b;});
+   var dup=tickets.some(function(t){return t.game===chk.game&&t.nums.join("-")===nums.join("-")&&!(chk.mode==="edit"&&cur&&t.id===cur.id);});
+   if(dup){status.textContent="These numbers are already saved for "+chk.game+".";return;}
+   if(chk.mode==="edit"&&cur){cur.nums=nums;cur.label=inp.value.trim().slice(0,30);}
+   else{var t=cleanTicket({id:"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),game:chk.game,nums:nums,label:inp.value.trim(),createdAt:Date.now()});tickets.push(t);chk.ticket=t.id;}
+   saveTickets();chk.mode="view";renderAll();});
+  row.appendChild(save);
+  if(cur){var cancel=el("button","btn ghost","Cancel");cancel.type="button";cancel.addEventListener("click",function(){chk.mode="view";renderChecker();});row.appendChild(cancel);}
+  edit.appendChild(row);
+  if(chk.mode==="edit"&&cur){var rm=el("button","link","Remove these numbers");rm.type="button";var armed=false;
+   rm.addEventListener("click",function(){if(!armed){armed=true;rm.textContent="Tap again to remove";return;}tickets=tickets.filter(function(t){return t.id!==cur.id;});saveTickets();chk.ticket=null;chk.mode="view";renderAll();});edit.appendChild(rm);}
+  paint();
+ }
+ $("chk-new").hidden=chk.mode==="new";
+}
+$("chk-game").addEventListener("change",function(){chk.game=this.value;chk.date=null;chk.ticket=null;chk.mode="view";renderChecker();});
+$("chk-date").addEventListener("change",function(){chk.date=this.value;renderChecker();});
+$("chk-new").addEventListener("click",function(){chk.mode="new";chk.pick=[];renderChecker();$("chk-edit").scrollIntoView({block:"nearest"});});
+
+/* ---------- Schedule and favorites ---------- */
+var schDay=today();
+function monday(s){return addDays(s,-((weekday(s)+6)%7));}
+function gamesOn(s){var w=weekday(s),out=MAJORS.filter(function(g){return MAJOR[g].nights.indexOf(w)>=0;});Object.keys(NIGHT_DIGIT).forEach(function(g){if(NIGHT_DIGIT[g].indexOf(w)>=0)out.push(g);});return out;}
+function tagOf(g){return MAJOR[g]?MAJOR[g].tag:g.slice(0,2);}
+function nameOf(g){return g.replace(/ \d\/\d\d$/,"");}
+function favRow(g){var r=el("div","srow"),t=el("span","tag",tagOf(g));if(g.charAt(1)==="D")t.className="tag "+(g.charAt(0)==="2"?"c2":g.charAt(0)==="3"?"c3":"c6");r.appendChild(t);
+ r.appendChild(el("span","name",MAJOR[g]?nameOf(g):g));var s=el("button","sw");s.type="button";s.setAttribute("role","switch");s.setAttribute("aria-checked",favs[g]?"true":"false");s.setAttribute("aria-label","Favorite: "+g);
+ s.addEventListener("click",function(){if(favs[g])delete favs[g];else favs[g]=true;saveFavs();s.setAttribute("aria-checked",favs[g]?"true":"false");renderBell();});r.appendChild(s);return r;}
+function renderSchedule(){
+ var mon=monday(schDay),t=today(),wk=$("sch-week");wk.textContent="";
+ $("sch-month").textContent=fmt(schDay,{month:"long",year:"numeric"});
+ for(var i=0;i<7;i++){(function(d){var b=el("button","day"+(d===t?" today":""));b.type="button";b.setAttribute("aria-pressed",d===schDay?"true":"false");b.setAttribute("aria-label",fmt(d,{weekday:"long",month:"long",day:"numeric"}));
+  b.appendChild(el("span",null,fmt(d,{weekday:"short"})));b.appendChild(el("b",null,String(utc(d).getUTCDate())));b.addEventListener("click",function(){schDay=d;renderSchedule();});wk.appendChild(b);})(addDays(mon,i));}
+ var daily=$("sch-daily");daily.textContent="";["2D Lotto","3D Lotto"].forEach(function(g){daily.appendChild(favRow(g));});
+ $("sch-dayname").textContent=dName(schDay);
+ var night=$("sch-night");night.textContent="";gamesOn(schDay).forEach(function(g){night.appendChild(favRow(g));});
+}
+$("sch-prev").addEventListener("click",function(){schDay=addDays(schDay,-7);renderSchedule();});
+$("sch-next").addEventListener("click",function(){schDay=addDays(schDay,7);renderSchedule();});
+function favToday(){var t=today(),out=[];gamesOn(t).forEach(function(g){if(favs[g])out.push({g:g,in:!!on(t,g),time:"9:00 PM"});});
+ ["3D Lotto","2D Lotto"].forEach(function(g){if(favs[g])out.push({g:g,in:!!on(t,g+" 9PM"),time:"2, 5 and 9 PM"});});return out;}
+function renderBell(){var any=favToday().length>0;["bell-a","bell-b"].forEach(function(id){$(id).querySelector("i").hidden=!any;});if(!$("pop").hidden)renderPop();}
+function renderPop(){var p=$("pop"),list=favToday();p.textContent="";p.appendChild(el("h2",null,"Today, "+fmt(today(),{weekday:"long",month:"short",day:"numeric"})));
+ if(!list.length){p.appendChild(el("p","small",Object.keys(favs).length?"None of your favorite games draw today.":"You have no favorite games yet."));}
+ var box=el("div");list.forEach(function(x){var r=el("div","srow");r.appendChild(el("span","name",x.g));r.appendChild(el("em",null,x.in?"Result is in":x.time));box.appendChild(r);});if(list.length)p.appendChild(box);
+ var a=el("a","link",list.some(function(x){return x.in;})?"See results":"Choose favorites");a.href=list.some(function(x){return x.in;})?"#results":"#schedule";a.addEventListener("click",function(){if(a.hash==="#results")resDate=today();p.hidden=true;});p.appendChild(a);}
+function toggleBell(ev){ev.stopPropagation();var p=$("pop");p.hidden=!p.hidden;if(!p.hidden)renderPop();}
+$("bell-a").addEventListener("click",toggleBell);$("bell-b").addEventListener("click",toggleBell);
+document.addEventListener("click",function(ev){var p=$("pop");if(!p.hidden&&!p.contains(ev.target))p.hidden=true;});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape")$("pop").hidden=true;});
+
+/* ---------- History ---------- */
+var his={mode:"major",shown:8,hot:MAJORS[0]};
+function renderHistory(){
+ var modes=$("his-modes"),body=$("his-body");modes.textContent="";body.textContent="";
+ [["major","Major draws"],["digit","Digit games"],["hot","Hot numbers"]].forEach(function(m){var b=el("button","pill",m[1]);b.type="button";b.setAttribute("aria-pressed",his.mode===m[0]?"true":"false");
+  b.addEventListener("click",function(){his.mode=m[0];his.shown=8;renderHistory();});modes.appendChild(b);});
+ if(his.mode==="hot"){
+  var sel=el("select","sel");sel.id="his-hot";sel.setAttribute("aria-label","Game");MAJORS.forEach(function(g){option(sel,g,g);});sel.value=his.hot;sel.addEventListener("change",function(){his.hot=this.value;renderHistory();});body.appendChild(sel);
+  var list=gameDraws(his.hot),c=counts(his.hot,list),top=hotTop(his.hot,list,10);
+  var c1=el("div","card");c1.appendChild(el("h3",null,"Most drawn numbers"));c1.appendChild(el("p","small",list.length?"Counted over "+list.length+" draws, "+dShort(list[list.length-1].date)+" to "+dShort(list[0].date)+".":"No draws yet."));
+  var hl=el("div","hotlist");top.forEach(function(x){var it=el("div","hotitem");it.appendChild(ball(x.v,"gold"));it.appendChild(el("span",null,x.c+"\u00D7"));hl.appendChild(it);});c1.appendChild(hl);body.appendChild(c1);
+  var c2=el("div","card");c2.appendChild(el("h3",null,"Every number"));c2.appendChild(el("p","small","Brighter means drawn more often. The small figure is the count. A green outline marks your saved numbers."));
+  var mine=new Set();tickets.forEach(function(t){if(t.game===his.hot)t.nums.forEach(function(v){mine.add(v);});});
+  var lo=Infinity,hi=0;for(var v=1;v<c.length;v++){if(c[v]<lo)lo=c[v];if(c[v]>hi)hi=c[v];}
+  var heat=el("div","heat");for(var n=1;n<c.length;n++){var f=hi>lo?(c[n]-lo)/(hi-lo):0,cell=el("div","cell"+(f>0.55?" strong":"")+(mine.has(n)?" yours":""));cell.style.setProperty("--o",(0.06+f*0.94).toFixed(2));
+   cell.setAttribute("aria-label",n+" drawn "+c[n]+" times"+(mine.has(n)?", in your numbers":""));cell.appendChild(el("span",null,pad(n)));cell.appendChild(el("small",null,String(c[n])));heat.appendChild(cell);}
+  c2.appendChild(heat);body.appendChild(c2);
+  body.appendChild(el("p","note","Every number has the same chance in each draw. Past counts do not predict the next draw."));return;
+ }
+ var major=his.mode==="major",dates=datesAll().filter(function(d){return draws.some(function(x){return x.date===d&&(major?!!MAJOR[x.game]:!MAJOR[x.game]);});});
+ dates.slice(0,his.shown).forEach(function(d){
+  var head=el("div","sec");head.appendChild(el("h2",null,dHead(d)));var va=el("a","link","View all \u203A");va.href="#results";va.addEventListener("click",function(){resDate=d;});head.appendChild(va);body.appendChild(head);
+  var card=el("div","card");
+  if(major)MAJORS.forEach(function(g){var x=on(d,g);if(!x)return;var r=el("div","hrow"),hd=el("div","gc-head");hd.appendChild(el("h3",null,g));hd.appendChild(el("span",null,"9:00 PM"));r.appendChild(hd);r.appendChild(ballRow(x.nums,function(){return "";},g));card.appendChild(r);});
+  else Object.keys(DIGIT).concat(PAIR).forEach(function(g){var x=on(d,g);if(!x)return;var r=el("div","hrow line"),cls=g.charAt(0)==="2"?"c2":g.charAt(0)==="3"?"c3":"c6",m=/ (\d)PM$/.exec(g);
+   r.appendChild(el("b",null,m?g.replace(/ \dPM$/,"")+" \u00B7 "+m[1]+" PM":g));var box=el("div");box.setAttribute("role","img");box.setAttribute("aria-label",g+" "+x.nums.join(", "));x.nums.forEach(function(v){box.appendChild(el("span","chipn "+cls,cls==="c2"?pad(v):String(v)));});r.appendChild(box);card.appendChild(r);});
+  body.appendChild(card);
+ });
+ if(!dates.length)body.appendChild(el("p","small","No draws loaded yet."));
+ if(dates.length>his.shown){var more=el("button","link","Earlier draws \u2304");more.type="button";more.style.alignSelf="center";more.addEventListener("click",function(){his.shown+=8;renderHistory();});body.appendChild(more);}
 }
 
-/* ---------- Hot numbers ---------- */
-function renderHot(rec){
- gameChips("hot-games",hotGame,function(name){hotGame=name;renderHot(recent());});
- var draws=gameDraws(hotGame,rec),c=counts(hotGame,draws),top=hotTop(hotGame,draws,10);
- $("hot-title").textContent="Hot numbers, "+hotGame;
- $("hot-range").textContent=draws.length?"Counted over "+draws.length+" draws on this page, "+fmtDate(draws[draws.length-1].date,"year")+" to "+fmtDate(draws[0].date,"year")+".":"No draws yet.";
- var tb=$("hot-top");tb.textContent="";
- top.forEach(function(x){var it=el("div","hotitem");it.appendChild(ball(x.v,false,""));it.appendChild(el("span",null,x.c+"×"));tb.appendChild(it);});
- var mine=new Set();tickets.forEach(function(t){if(t.game===hotGame)t.nums.forEach(function(v){mine.add(v);});});
- var lo=Infinity,hi=0;for(var v=1;v<c.length;v++){if(c[v]<lo)lo=c[v];if(c[v]>hi)hi=c[v];}
- var heat=$("heat");heat.textContent="";
- for(var n=1;n<c.length;n++){var f=hi>lo?(c[n]-lo)/(hi-lo):0;
-  var cell=el("div","cell"+(f>0.55?" strong":"")+(mine.has(n)?" yours":""));cell.style.setProperty("--o",(0.06+f*0.94).toFixed(2));
-  cell.setAttribute("aria-label",n+" drawn "+c[n]+" times"+(mine.has(n)?", in your numbers":""));
-  cell.appendChild(el("span",null,pad(n)));cell.appendChild(el("small",null,String(c[n])));heat.appendChild(cell);}
-}
-function renderData(){var rec=recent();renderResults(rec);renderTickets(rec);renderHot(rec);}
+function renderAll(){renderResults();renderChecker();renderSchedule();renderHistory();renderBell();}
 
-/* ---------- Views ---------- */
-var VIEWS=["results","my-numbers","hot-numbers"];
+/* ---------- Views and layout ---------- */
+var VIEWS=["results","checker","schedule","history"],wide=false;
 function showView(){
  var name=(location.hash||"").replace("#","");if(VIEWS.indexOf(name)<0)name="results";
- VIEWS.forEach(function(v){$("v-"+v).hidden=v!==name;});
- Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(a){if(a.getAttribute("data-view")===name)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+ var right=wide&&name==="results"?"checker":name; // wide: results stay at the left, the right pane shows the chosen tab
+ VIEWS.forEach(function(v){$("v-"+v).hidden=wide?(v!=="results"&&v!==right):v!==name;});
+ Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(a){if(a.getAttribute("data-view")===(wide?right:name))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+ renderAll();
 }
-window.addEventListener("hashchange",function(){showView();window.scrollTo(0,0);});
-
-/* ---------- Saving combinations ---------- */
-var db=null,uid=null,ticketSub=false;
-function pushTicket(t){
- if(!db||!uid)return;
- db.collection("data/users/"+uid).doc(t.id).set({type:"ticket",id:t.id,game:t.game,nums:t.nums,label:t.label,createdAt:t.createdAt})
-  .then(function(){t.synced=true;saveLocalTickets();$("save-status").textContent=storageNote();})
-  .catch(function(){syncFailed=true;$("save-status").textContent=storageNote();});
+window.addEventListener("hashchange",function(){showView();if(!wide)window.scrollTo(0,0);});
+// The right safe area is measured on an element that stays in the page and measured again whenever it changes:
+// an installed app can report 0 while it starts and the real width a moment later, with no resize event.
+var probe=document.createElement("div");probe.className="rail-probe";document.body.appendChild(probe);
+function setRail(){
+ var w=probe.getBoundingClientRect().width||0,m;
+ if((m=/[?&]rail=(\d+)/.exec(location.search)))w=+m[1];
+ var nowWide=window.innerWidth>=640,inset=w>=56,root=document.documentElement,changed=nowWide!==wide;
+ wide=nowWide;root.classList.toggle("rail",inset||wide);root.classList.toggle("inset",inset);root.classList.toggle("wide",wide);
+ root.style.setProperty("--rail",(inset?Math.max(w,72):92)+"px");
+ if(changed)showView();
 }
-function removeTicket(id){
- tickets=tickets.filter(function(t){return t.id!==id;});confirmId=null;saveLocalTickets();renderData();
- if(db&&uid)db.collection("data/users/"+uid).doc(id).delete().catch(function(){});
-}
-$("add").addEventListener("submit",function(ev){
- ev.preventDefault();if(pickSel.length!==6)return;
- var nums=pickSel.slice().sort(function(a,b){return a-b;});
- var dup=tickets.some(function(t){return t.game===pickGame&&t.nums.join("-")===nums.join("-");});
- if(dup){$("save-status").textContent="These numbers are already saved for "+pickGame+".";return;}
- var t=cleanTicket({id:"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),game:pickGame,nums:nums,label:$("ticket-label").value.trim(),createdAt:Date.now()},false);
- tickets.push(t);saveLocalTickets();pickSel=[];$("ticket-label").value="";renderPicker();renderData();
- $("save-status").textContent=storageNote();pushTicket(t);
-});
-$("clear").addEventListener("click",function(){pickSel=[];$("save-status").textContent="";renderPicker();});
-function tryTickets(){
- if(!db||!uid||ticketSub)return;ticketSub=true;
- db.collection("data/users/"+uid).onSnapshot(function(snap){
-  var rows=[];(snap.docs||[]).forEach(function(doc){var d;try{d=doc.data();}catch(e){return;}if(d&&d.type==="ticket"&&validTicket(d))rows.push(cleanTicket(d,true));});
-  var ids={};rows.forEach(function(t){ids[t.id]=1;});
-  var confirmed=!(snap.metadata&&snap.metadata.fromCache);
-  var keep=tickets.filter(function(t){return !ids[t.id]&&(!confirmed||!t.synced);});
-  tickets=rows.concat(keep);
-  if(confirmed){cloud=true;keep.forEach(pushTicket);}
-  saveLocalTickets();renderData();
- },function(){syncFailed=true;});
-}
-
-/* ---------- Start ---------- */
-showView();renderPicker();renderData();
 
 /* ---------- Results file ---------- */
 // data/results.json is rewritten each night by the repository's update job. A copy is kept on the device for offline use.
-var RKEY="pcso-lotto.results.v1",btn=$("refresh"),status=$("status"),lastLoad=0;
+var btn=$("refresh"),status=$("status"),lastLoad=0;
 function applyDraws(list,updated){
- var rows=(Array.isArray(list)?list:[]).filter(validDraw).map(function(x){return {date:x.date,game:x.game,nums:x.nums.slice(),jackpot:typeof x.jackpot==="number"?x.jackpot:null,winners:typeof x.winners==="number"?x.winners:null,web:false};});
- if(!rows.length)return false;
- var before=recent().map(function(r){return r.date;}).sort().pop();
- saved=rows;
- var after=recent().map(function(r){return r.date;}).sort().pop();
- if(after!==before)picked=null;
- renderPicker();renderData();
- var t=updated?new Date(updated):null;
- status.textContent=t&&!isNaN(t)?"Results updated "+t.toLocaleString("en-PH",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+".":"";
- return true;
+ var rows=(Array.isArray(list)?list:[]).filter(validDraw);if(!rows.length)return false;
+ var newest=datesAll()[0];draws=rows;if(datesAll()[0]!==newest)resDate=null;
+ renderAll();var t=updated?new Date(updated):null;
+ status.textContent=t&&!isNaN(t)?"Updated "+t.toLocaleString("en-PH",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"";return true;
 }
-try{var cached=JSON.parse(localStorage.getItem(RKEY));if(cached&&Array.isArray(cached.draws))applyDraws(cached.draws,cached.updated);}catch(e){}
 function loadResults(manual){
  btn.disabled=true;if(manual)status.textContent="Checking for new results\u2026";
  fetch("data/results.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("http");return r.json();}).then(function(j){
-  if(!j||!applyDraws(j.draws,j.updated))throw new Error("shape");
-  lastLoad=Date.now();
+  if(!j||!applyDraws(j.draws,j.updated))throw new Error("shape");lastLoad=Date.now();
   try{localStorage.setItem(RKEY,JSON.stringify({updated:j.updated,draws:j.draws}));}catch(e){}
- }).catch(function(){status.textContent=saved.length?"Offline. Showing the results saved on this device.":"Could not load results. Check your connection and tap Refresh results.";})
- .then(function(){btn.disabled=false;});
+ }).catch(function(){status.textContent=draws.length?"Offline. Showing saved results.":"Could not load results.";}).then(function(){btn.disabled=false;});
 }
 btn.addEventListener("click",function(){loadResults(true);});
-$("rail-refresh").addEventListener("click",function(){loadResults(true);});
-// The right safe area is measured on an element that stays in the page, and measured again whenever it changes:
-// an installed app can report 0 while it starts and the real width a moment later, with no resize event.
-var railProbe=document.createElement("div");railProbe.className="rail-probe";document.body.appendChild(railProbe);
-function setRail(){
- var w=railProbe.getBoundingClientRect().width||0;
- if(/[?&]rail=(\d+)/.test(location.search))w=+RegExp.$1;
- document.documentElement.classList.toggle("rail",w>=56);document.documentElement.style.setProperty("--rail",w+"px");
-}
-setRail();
-if(window.ResizeObserver)new ResizeObserver(setRail).observe(railProbe);
+document.addEventListener("visibilitychange",function(){setRail();if(!document.hidden){renderBell();if(Date.now()-lastLoad>600000)loadResults(false);}});
+
+/* ---------- Start ---------- */
+try{var cached=JSON.parse(localStorage.getItem(RKEY));if(cached&&Array.isArray(cached.draws)){draws=cached.draws.filter(validDraw);var ct=new Date(cached.updated);if(!isNaN(ct))status.textContent="Updated "+ct.toLocaleString("en-PH",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});}}catch(e){}
+setRail();showView();
+if(window.ResizeObserver)new ResizeObserver(setRail).observe(probe);
 ["resize","orientationchange","pageshow","load"].forEach(function(n){window.addEventListener(n,setRail);});
-document.addEventListener("visibilitychange",setRail);
 [100,400,1200,3000].forEach(function(ms){setTimeout(setRail,ms);});
-document.addEventListener("visibilitychange",function(){if(!document.hidden&&Date.now()-lastLoad>600000)loadResults(false);});
 loadResults(false);
 if("serviceWorker" in navigator){
  // When a new version of the app takes over, load it once, so an update shows without closing the app.
  var hadWorker=!!navigator.serviceWorker.controller,reloaded=false;
  navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadWorker&&!reloaded){reloaded=true;location.reload();}});
- navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(reg){
-  document.addEventListener("visibilitychange",function(){if(!document.hidden)reg.update().catch(function(){});});
- }).catch(function(){});
+ navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(reg){document.addEventListener("visibilitychange",function(){if(!document.hidden)reg.update().catch(function(){});});}).catch(function(){});
 }
 })();
 </script>
