@@ -62,7 +62,8 @@ a{color:var(--accent)}
 <style>
 .hero{background:var(--ink);color:var(--bg);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px}
 .hero .k{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;opacity:.72;margin:0}
-.hero .amt{font-family:var(--display);font-weight:800;font-size:clamp(30px,9.6vw,46px);letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.hero{container-type:inline-size}
+.hero .amt{font-family:var(--display);font-weight:800;font-size:clamp(22px,10.2cqi,46px);letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hero .gname{font-family:var(--display);font-weight:700;font-size:18px}
 .hero .sub{font-size:14px;opacity:.78;margin:0}
 .hero .ball{animation:pop .5s cubic-bezier(.2,1.5,.4,1) both}
@@ -193,11 +194,21 @@ a{color:var(--accent)}
 .tabs div{display:flex;gap:6px;width:100%;max-width:528px}
 .tab{flex:1;min-height:50px;display:grid;place-items:center;text-align:center;text-decoration:none;font-size:14px;font-weight:600;color:var(--muted);border-radius:14px}
 .tab[aria-current="page"]{background:var(--ink);color:var(--bg)}
+.tab.railonly{display:none}
+/* Side rail: on a screen with a wide system strip at the right (its width comes from the safe area), the tabs move into that strip, under the system's own icons. */
+html.rail .tabs{left:auto;top:0;right:0;width:var(--rail);padding:0 6px calc(16px + env(safe-area-inset-bottom));align-items:flex-end;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-top:0}
+html.rail .tabs div{flex-direction:column;gap:8px;max-width:none}
+html.rail .tab{flex:none;width:100%;min-height:60px;padding:0 4px;font-size:12px;line-height:1.2;background:var(--panel);border:1px solid var(--line);font-family:inherit}
+html.rail .tab[aria-current="page"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+html.rail .tab.railonly{display:grid;color:var(--ink)}
+html.rail .shell{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+html.rail #refresh{display:none}
 </style>
 <nav class="tabs" aria-label="Sections"><div>
   <a class="tab" href="#results" data-view="results">Results</a>
   <a class="tab" href="#my-numbers" data-view="my-numbers">My numbers</a>
   <a class="tab" href="#hot-numbers" data-view="hot-numbers">Hot numbers</a>
+  <button class="tab railonly" id="rail-refresh" type="button">Refresh</button>
 </div></nav>
 
 <script>
@@ -511,6 +522,15 @@ function loadResults(manual){
  .then(function(){btn.disabled=false;});
 }
 btn.addEventListener("click",function(){loadResults(true);});
+$("rail-refresh").addEventListener("click",function(){loadResults(true);});
+// Measure the right safe area. 56 points or more means a system strip wide enough to hold the tabs.
+function setRail(){
+ var probe=document.createElement("div");probe.style.cssText="position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;padding-right:env(safe-area-inset-right)";
+ document.body.appendChild(probe);var w=parseFloat(getComputedStyle(probe).paddingRight)||0;document.body.removeChild(probe);
+ if(/[?&]rail=(\d+)/.test(location.search))w=+RegExp.$1;
+ document.documentElement.classList.toggle("rail",w>=56);document.documentElement.style.setProperty("--rail",w+"px");
+}
+setRail();window.addEventListener("resize",setRail);window.addEventListener("orientationchange",setRail);
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&Date.now()-lastLoad>600000)loadResults(false);});
 loadResults(false);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
