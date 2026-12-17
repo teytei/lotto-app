@@ -196,6 +196,7 @@ a{color:var(--accent)}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;pointer-events:none;padding:0 calc(14px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
 .tabs .grp{pointer-events:auto;display:flex;gap:4px;padding:5px;border-radius:999px}
 .tabs .grp-act{display:none}
+.rail-probe{position:fixed;top:0;left:0;height:0;width:env(safe-area-inset-right,0px);visibility:hidden;pointer-events:none}
 .tab{min-width:98px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 10px;text-decoration:none;font-family:inherit;font-size:11px;font-weight:600;color:var(--muted);border:0;background:none;border-radius:999px}
 .tab[aria-current="page"]{background:color-mix(in srgb,var(--ink) 13%,transparent);color:var(--ink)}
 /* Folded, or any screen with a wide system strip at the right: the controls move into that strip as round glass buttons, under the system's own icons. */
@@ -537,14 +538,19 @@ function loadResults(manual){
 }
 btn.addEventListener("click",function(){loadResults(true);});
 $("rail-refresh").addEventListener("click",function(){loadResults(true);});
-// Measure the right safe area. 56 points or more means a system strip wide enough to hold the tabs.
+// The right safe area is measured on an element that stays in the page, and measured again whenever it changes:
+// an installed app can report 0 while it starts and the real width a moment later, with no resize event.
+var railProbe=document.createElement("div");railProbe.className="rail-probe";document.body.appendChild(railProbe);
 function setRail(){
- var probe=document.createElement("div");probe.style.cssText="position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;padding-right:env(safe-area-inset-right)";
- document.body.appendChild(probe);var w=parseFloat(getComputedStyle(probe).paddingRight)||0;document.body.removeChild(probe);
+ var w=railProbe.getBoundingClientRect().width||0;
  if(/[?&]rail=(\d+)/.test(location.search))w=+RegExp.$1;
  document.documentElement.classList.toggle("rail",w>=56);document.documentElement.style.setProperty("--rail",w+"px");
 }
-setRail();window.addEventListener("resize",setRail);window.addEventListener("orientationchange",setRail);
+setRail();
+if(window.ResizeObserver)new ResizeObserver(setRail).observe(railProbe);
+["resize","orientationchange","pageshow","load"].forEach(function(n){window.addEventListener(n,setRail);});
+document.addEventListener("visibilitychange",setRail);
+[100,400,1200,3000].forEach(function(ms){setTimeout(setRail,ms);});
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&Date.now()-lastLoad>600000)loadResults(false);});
 loadResults(false);
 if("serviceWorker" in navigator){
