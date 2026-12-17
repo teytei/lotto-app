@@ -50,7 +50,9 @@ a{color:var(--accent)}
 .ball.gray{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--muted);box-shadow:none}
 .ball.sm{width:36px;height:36px;font-size:15px}
 .balls{display:flex;justify-content:space-between;gap:6px}
+.balls>.ball{flex:0 1 42px;width:auto;height:auto;aspect-ratio:1;min-width:0}
 .balls.tight{justify-content:flex-start;flex-wrap:wrap}
+.balls.tight>.ball{flex:0 0 36px}
 .chipn{min-width:30px;height:30px;padding:0 6px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
 .c6{background:var(--d6);color:var(--d6i)}.c3{background:var(--d3);color:var(--d3i)}.c2{background:var(--d2);color:var(--d2i)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 2px rgba(14,27,77,.04)}
@@ -71,6 +73,7 @@ a{color:var(--accent)}
 </style>
 </head>
 <body>
+<div class="shell">
 <div class="app">
 
 <style>
@@ -99,9 +102,9 @@ a{color:var(--accent)}
 .hero-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .hero h2{font-size:22px;font-weight:600}
 .hero .when{font-size:15px;opacity:.85;margin:2px 0 0}
-.hero .ball{width:clamp(38px,13.4cqi,54px);height:clamp(38px,13.4cqi,54px);font-size:clamp(16px,5.4cqi,22px)}
+.hero .balls>.ball{flex:0 1 clamp(38px,13.4cqi,54px);font-size:clamp(15px,5.4cqi,22px)}
 .hero-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;border-top:1px solid rgba(255,255,255,.22);padding-top:12px}
-.hero-foot span{display:block;font-size:14px;opacity:.85}
+.hero-foot span{display:block;font-size:14px;opacity:.85;white-space:nowrap}
 .hero-foot b{font-family:var(--display);font-weight:700;font-size:clamp(19px,7cqi,26px);font-variant-numeric:tabular-nums;white-space:nowrap}
 .hero-foot div:last-child{text-align:right}
 .mine{align-self:flex-start;font-size:13px;font-weight:600;text-decoration:none;border-radius:999px;padding:7px 12px;background:var(--soft);color:var(--accent)}
@@ -113,7 +116,7 @@ a{color:var(--accent)}
 .gc-foot b{font-family:var(--display);font-weight:600;font-size:16px;font-variant-numeric:tabular-nums}
 .drow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .drow:first-child{border-top:0;padding-top:0}.drow:last-child{padding-bottom:0}
-.drow b{font-family:var(--display);font-weight:600;font-size:16px}
+.drow b{font-family:var(--display);font-weight:600;font-size:16px;white-space:nowrap}
 .drow div{display:flex;gap:6px}
 .upd{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
 </style>
@@ -233,10 +236,12 @@ a{color:var(--accent)}
 .tab[aria-current="page"]{color:var(--accent)}
 .tab[aria-current="page"]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
 .rail-probe{position:fixed;top:0;left:0;height:0;width:env(safe-area-inset-right,0px);visibility:hidden;pointer-events:none}
-/* Side rail: folded Duo (wide right safe area) and wide screens. */
-html.rail .dock{left:auto;top:0;width:var(--rail);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(20px + env(safe-area-inset-top)) 0 calc(16px + env(safe-area-inset-bottom));pointer-events:none}
+/* Side rail: folded Duo (wide right safe area) and wide screens. The rail is a sticky column beside the content, not a fixed layer:
+   a fixed layer came loose from the screen after the device was folded. */
+html.rail .shell{display:flex;align-items:flex-start}
+html.rail .app{flex:1 1 0;min-width:0;max-width:720px;padding-right:14px;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+html.rail .dock{position:sticky;top:0;left:auto;right:auto;bottom:auto;flex:0 0 var(--rail);width:var(--rail);height:100vh;height:100dvh;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(20px + env(safe-area-inset-top)) 0 calc(16px + env(safe-area-inset-bottom))}
 html.rail.inset .dock{padding-top:172px}
-html.rail .dock>*{pointer-events:auto}
 html.rail .dock .acts{display:flex;flex-direction:column;gap:10px}
 html.rail .dock .bell{width:50px;height:50px}
 html.rail .top .acts{display:none}
@@ -244,7 +249,6 @@ html.rail .tabs{flex-direction:column;justify-content:flex-start;gap:4px;padding
 html.rail .tab{flex:none;min-height:66px;border-radius:24px;font-size:11px}
 html.rail .tab[aria-current="page"]{background:var(--soft)}
 html.rail .tab[aria-current="page"]::before{display:none}
-html.rail .app{padding-right:calc(var(--rail) + 14px);padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 html.wide .app{max-width:1080px}
 html.wide .panes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:start}
 .pop{position:fixed;z-index:9;top:calc(70px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));width:min(320px,calc(100vw - 28px));border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
@@ -263,6 +267,7 @@ html.rail.inset .pop{top:172px}
     <a class="tab" href="#history" data-view="history"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 5v4h4M12 8v4.5l3 1.8"/></svg>History</a>
   </nav>
 </aside>
+</div>
 <div class="pop glass" id="pop" role="dialog" aria-label="Today's favorite draws" hidden></div>
 
 <script>
@@ -529,8 +534,9 @@ var probe=document.createElement("div");probe.className="rail-probe";document.bo
 function setRail(){
  var w=probe.getBoundingClientRect().width||0,m;
  if((m=/[?&]rail=(\d+)/.exec(location.search)))w=+m[1];
- var nowWide=window.innerWidth>=640,inset=w>=56,root=document.documentElement,changed=nowWide!==wide;
- wide=nowWide;root.classList.toggle("rail",inset||wide);root.classList.toggle("inset",inset);root.classList.toggle("wide",wide);
+ // 640 points or more: side rail. 800 or more (unfolded in landscape, tablets): two panes as well.
+ var nowWide=window.innerWidth>=800,inset=w>=56,root=document.documentElement,changed=nowWide!==wide;
+ wide=nowWide;root.classList.toggle("rail",inset||window.innerWidth>=640);root.classList.toggle("inset",inset);root.classList.toggle("wide",wide);
  root.style.setProperty("--rail",(inset?Math.max(w,72):92)+"px");
  if(changed)showView();
 }
