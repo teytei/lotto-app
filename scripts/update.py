@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Fetch recent PCSO lotto results from public news listings and merge them into data/results.json.
 
-Sources: GMA News (numbers and jackpot) and Inquirer (numbers, jackpot and jackpot winners).
+Sources: Inquirer and Lotto Pinas (numbers, jackpot and jackpot winners) and GMA News (numbers and jackpot).
+Lotto Pinas usually posts first; the others confirm it later.
 A draw is written only when its numbers were read from a page and pass the game's rules.
-If the two sources disagree on a draw's numbers, that draw is skipped and reported.
+If sources disagree on a draw's numbers, the numbers two of them share are used. With no two alike, the draw is removed and reported.
 
 Usage: python3 scripts/update.py [days]      days = how many days back to check (default 4)
 Env:   INQ_DAYS = how many of those days also check Inquirer (default: all of them)
@@ -110,6 +111,38 @@ def from_inquirer(day):
     return out
 
 
+def from_lottopinas(day):
+    month = MONTHS[day.month - 1]
+    html = fetch("https://www.lottopinas.com/%d/%02d/pcso-lotto-result-today-%s-%d-%d.html" % (day.year, day.month, month, day.day, day.year))
+    title = re.search(r"<title>(.*?)</title>", html, re.S)
+    if not title or "%s %d, %d" % (month.capitalize(), day.day, day.year) not in title.group(1):
+        return {}
+    out = {}
+    for table in re.findall(r"<table.*?</table>", html, re.S):
+        cells = [re.sub(r"\s+", " ", c.replace("&nbsp;", " ").replace("\xa0", " ")).strip() for c in re.split(r"<[^>]+>", table)]
+        cells = [c for c in cells if c]
+        if not cells:
+            continue
+        name = cells[0].lower()
+        after = lambda label: next((cells[i + 1] for i in range(len(cells) - 1) if cells[i].lower().rstrip(": ") == label), "")
+        game = canon(name)
+        if game in MAJOR:
+            n, w = numbers(game, after("winning combinations")), after("winners")
+            if n:
+                out[game] = {"nums": n, "jackpot": amount(after("jackpot prize")), "winners": int(w) if w.isdigit() else None, "source": "lottopinas"}
+        elif game in ("6D Lotto", "4D Lotto"):
+            n = numbers(game, cells[1]) if len(cells) > 1 else None
+            if n:
+                out[game] = {"nums": n, "jackpot": None, "winners": None, "source": "lottopinas"}
+        elif "3d" in name or "swertres" in name or "2d" in name or "ez2" in name:
+            for hour in ("2pm", "5pm", "9pm"):
+                game = canon("%s %s" % (name, hour))
+                n = numbers(game, after(hour)) if game else None
+                if n:
+                    out[game] = {"nums": n, "jackpot": None, "winners": None, "source": "lottopinas"}
+    return out
+
+
 def main():
     days = int(sys.argv[1]) if len(sys.argv) > 1 else 4
     inq_days = int(os.environ.get("INQ_DAYS", days))
@@ -124,7 +157,9 @@ def main():
     for back in range(days):
         day = today - dt.timedelta(days=back)
         found = {}
-        for label, reader in (("gma", from_gma), ("inquirer", from_inquirer)):
+        for label, reader in (("gma", from_gma), ("inquirer", from_inquirer), ("lottopinas", from_lottopinas)):
+            if label == "lottopinas" and back >= 2:  # only needed while the others have not posted yet
+                continue
             if label == "inquirer" and back >= inq_days:
                 continue
             try:
@@ -133,18 +168,22 @@ def main():
                 failures += 1
                 print("warn: %s %s: %s" % (label, day, e))
             time.sleep(0.4)
-        gma, inq = found.get("gma", {}), found.get("inquirer", {})
         for game in ORDER:
-            a, b = inq.get(game), gma.get(game)
-            if a and b and a["nums"] != b["nums"]:
-                print("skip: %s %s: sources disagree (%s vs %s)" % (day, game, a["nums"], b["nums"]))
-                continue
-            new = a or b
-            if not new:
-                continue
-            if a and b and a["jackpot"] is None:
-                new = dict(a, jackpot=b["jackpot"])
             key = (day.isoformat(), game)
+            have = [found[label][game] for label in ("inquirer", "lottopinas", "gma") if found.get(label, {}).get(game)]  # most complete first
+            if not have:
+                continue
+            new = next((x for x in have if sum(1 for y in have if y["nums"] == x["nums"]) >= 2), have[0] if len(have) == 1 else None)
+            if not new:
+                print("skip: %s %s: sources disagree (%s)" % (day, game, " vs ".join("%s %s" % (x["source"], x["nums"]) for x in have)))
+                draws.pop(key, None)  # do not keep numbers that the sources do not confirm
+                continue
+            if any(x["nums"] != new["nums"] for x in have):
+                print("note: %s %s: one source differs, used the two that agree" % (day, game))
+            for other in have:  # fill what the chosen source does not show
+                if other["nums"] == new["nums"]:
+                    new = dict(new, jackpot=new["jackpot"] if new["jackpot"] is not None else other["jackpot"],
+                               winners=new["winners"] if new["winners"] is not None else other["winners"])
             old = draws.get(key)
             if old and old["nums"] == new["nums"]:  # keep what is known, fill what was missing
                 new = dict(new, jackpot=new["jackpot"] if new["jackpot"] is not None else old.get("jackpot"),
