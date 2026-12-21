@@ -2,15 +2,25 @@ name: Update lotto results
 
 on:
   schedule:
-    # UTC. Manila is UTC+8: 9:12 PM, 9:35 PM, 10:10 PM, then 7:00 AM as a catch-up.
-    # every 10 minutes from 9:07 PM to 11:57 PM Manila time: the sources post at different times each night
+    # UTC. Manila is UTC+8.
+    # 7:00 PM and 8:00 PM Manila: start the watch run early, because GitHub starts scheduled runs late, often by 30 to 50 minutes.
+    # The watch run waits for 9:01 PM, then checks the sources every 2 minutes until 10:40 PM and publishes each change at once.
+    - cron: "0 11 * * *"
+    - cron: "0 12 * * *"
+    # backups: every 10 minutes from 9:07 PM to 11:57 PM, and 7:00 AM as a catch-up. Each checks once.
     - cron: "7-57/10 13-15 * * *"
     - cron: "0 23 * * *"
   workflow_dispatch:
+    inputs:
+      watch:
+        description: "Keep checking every 2 minutes until 10:40 PM Manila time"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
+# one run at a time, so two runs never write the results file together
 concurrency:
   group: update-results
   cancel-in-progress: false
@@ -18,13 +28,39 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      WATCH: ${{ (github.event.schedule == '0 11 * * *' || github.event.schedule == '0 12 * * *' || inputs.watch == true) && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch results
-        run: python3 scripts/update.py 4
-      - name: Commit if changed
+      - name: Fetch and publish
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/results.json
-          git diff --cached --quiet || (git commit -m "Update lotto results" && git push)
+          publish() {
+            git add data/results.json
+            git diff --cached --quiet && return 0
+            git commit -q -m "Update lotto results"
+            git push -q && return 0
+            # the branch moved (an app update was pushed): take it, then fetch again on the next pass
+            git fetch -q origin main && git reset -q --hard origin/main
+          }
+          if [ "$WATCH" != "1" ]; then
+            python3 scripts/update.py 4
+            publish
+            exit 0
+          fi
+          start=$(TZ=Asia/Manila date -d "today 21:01" +%s)
+          end=$(TZ=Asia/Manila date -d "today 22:40" +%s)
+          now=$(date +%s)
+          if [ "$now" -ge "$end" ]; then echo "past tonight's watch window"; exit 0; fi
+          if [ "$now" -lt "$start" ]; then echo "waiting $((start - now)) s for 9:01 PM Manila"; sleep $((start - now)); fi
+          git pull -q --rebase origin main || true
+          python3 scripts/update.py 4 || true
+          publish
+          while [ "$(date +%s)" -lt "$end" ]; do
+            sleep 120
+            git pull -q --rebase origin main || true
+            python3 scripts/update.py 1 || true
+            publish
+          done
