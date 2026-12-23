@@ -1,7 +1,7 @@
-{"updated":"2026-12-23T13:21:48Z",
+{"updated":"2026-12-23T13:34:08Z",
 "draws":[
-{"date":"2026-12-23","game":"Grand Lotto 6/55","nums":[23,20,30,46,34,7],"jackpot":64837544.99,"winners":null,"source":"lottopinas"},
-{"date":"2026-12-23","game":"Mega Lotto 6/45","nums":[22,8,18,33,11,34],"jackpot":49217769.6,"winners":null,"source":"lottopinas"},
+{"date":"2026-12-23","game":"Grand Lotto 6/55","nums":[23,20,30,46,34,7],"jackpot":64837544.99,"winners":0,"source":"lottopinas"},
+{"date":"2026-12-23","game":"Mega Lotto 6/45","nums":[22,8,18,33,11,34],"jackpot":49217769.6,"winners":0,"source":"lottopinas"},
 {"date":"2026-12-23","game":"4D Lotto","nums":[9,2,5,2],"jackpot":null,"winners":null,"source":"lottopinas"},
 {"date":"2026-12-23","game":"3D Lotto 2PM","nums":[5,0,9],"jackpot":null,"winners":null,"source":"lottopinas"},
 {"date":"2026-12-23","game":"3D Lotto 5PM","nums":[5,5,8],"jackpot":null,"winners":null,"source":"lottopinas"},
