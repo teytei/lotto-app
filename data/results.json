@@ -1,5 +1,9 @@
-{"updated":"2026-12-27T16:28:17Z",
+{"updated":"2026-12-28T13:01:09Z",
 "draws":[
+{"date":"2026-12-28","game":"3D Lotto 2PM","nums":[2,4,2],"jackpot":null,"winners":null,"source":"lottopinas"},
+{"date":"2026-12-28","game":"3D Lotto 5PM","nums":[2,4,0],"jackpot":null,"winners":null,"source":"lottopinas"},
+{"date":"2026-12-28","game":"2D Lotto 2PM","nums":[30,1],"jackpot":null,"winners":null,"source":"lottopinas"},
+{"date":"2026-12-28","game":"2D Lotto 5PM","nums":[16,16],"jackpot":null,"winners":null,"source":"lottopinas"},
 {"date":"2026-12-27","game":"Ultra Lotto 6/58","nums":[36,15,43,42,50,2],"jackpot":500196419.56,"winners":0,"source":"inquirer"},
 {"date":"2026-12-27","game":"Super Lotto 6/49","nums":[33,1,44,46,12,16],"jackpot":31980532.22,"winners":0,"source":"inquirer"},
 {"date":"2026-12-27","game":"3D Lotto 2PM","nums":[3,6,8],"jackpot":4500.0,"winners":215,"source":"inquirer"},
