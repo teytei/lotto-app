@@ -1,5 +1,6 @@
-{"updated":"2027-01-01T13:01:10Z",
+{"updated":"2027-01-01T13:11:33Z",
 "draws":[
+{"date":"2027-01-01","game":"Mega Lotto 6/45","nums":[9,32,30,39,33,40],"jackpot":15000000.0,"winners":null,"source":"lottopinas"},
 {"date":"2027-01-01","game":"3D Lotto 2PM","nums":[5,7,4],"jackpot":null,"winners":null,"source":"lottopinas"},
 {"date":"2027-01-01","game":"3D Lotto 5PM","nums":[2,6,4],"jackpot":null,"winners":null,"source":"lottopinas"},
 {"date":"2027-01-01","game":"2D Lotto 2PM","nums":[12,27],"jackpot":null,"winners":null,"source":"lottopinas"},
