@@ -1,5 +1,8 @@
-{"updated":"2027-01-02T13:03:12Z",
+{"updated":"2027-01-02T13:19:46Z",
 "draws":[
+{"date":"2027-01-02","game":"Grand Lotto 6/55","nums":[18,14,9,47,53,46],"jackpot":85564640.55,"winners":null,"source":"lottopinas"},
+{"date":"2027-01-02","game":"Lotto 6/42","nums":[30,4,2,12,20,37],"jackpot":22525253.64,"winners":null,"source":"lottopinas"},
+{"date":"2027-01-02","game":"6D Lotto","nums":[8,6,2,5,3,5],"jackpot":null,"winners":null,"source":"lottopinas"},
 {"date":"2027-01-02","game":"3D Lotto 2PM","nums":[0,8,6],"jackpot":null,"winners":null,"source":"lottopinas"},
 {"date":"2027-01-02","game":"3D Lotto 5PM","nums":[0,8,2],"jackpot":null,"winners":null,"source":"lottopinas"},
 {"date":"2027-01-02","game":"2D Lotto 2PM","nums":[27,21],"jackpot":null,"winners":null,"source":"lottopinas"},
